@@ -18,7 +18,8 @@
 [🚀 Launch Production UI](https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/) ·
 [🌊 Open Streamlit Demo](https://aquamindai-agent.onrender.com/) ·
 [📋 Agent Specification](./agent_spec.md) ·
-[🎬 Demo Guide](./DEMO.md)
+[🎬 Demo Guide](./DEMO.md) ·
+[Project Showcase](https://xmohamedtariq.github.io/AquaMindAI-Agent-Showcase/)
 
 </div>
 
@@ -62,6 +63,14 @@ Physical plant-control decisions remain outside the autonomous execution boundar
 The Streamlit application is hosted on **Render**.
 
 Both interfaces use the same AquaMind investigation architecture, safety model, diagnostic knowledge, and agent runtime.
+
+### Run your first investigation
+
+1. Open the Streamlit demo and choose **Demo dataset** under **Data source**.
+2. Select [`scaling_colloidal_fouling.csv`](./data/scaling_colloidal_fouling.csv), a synthetic case with declining permeate flow and increasing pressure drop.
+3. Keep the example prompt and select **Run Investigation**. In **Investigation Summary**, review **Likely Cause** and **Recommended Next Steps**.
+
+See the [scenario manifest](./data/scenario_manifest.json) for the expected pattern and the [demo guide](./DEMO.md) for the complete walkthrough. If AquaMind is relevant to your work, you can star this repository to find it again.
 
 ---
 
