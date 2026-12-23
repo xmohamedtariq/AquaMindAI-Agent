@@ -2,6 +2,7 @@ from collections.abc import Callable
 from typing import Any
 
 from src.agent.state import AgentState
+from src.tools.early_warning import analyze_early_warnings
 from src.tools.kpi_tools import (
     _calculate_pressure_drop,
     _calculate_recovery,
@@ -380,6 +381,9 @@ def detect_operational_anomalies(
         "recoverable": False,
         "method":
             "baseline_relative_change",
+        "early_warning": analyze_early_warnings(
+            records, warning_threshold_pct=warning_threshold_pct,
+            critical_threshold_pct=critical_threshold_pct),
         "anomaly_detected":
             bool(anomalies),
         "overall_severity":

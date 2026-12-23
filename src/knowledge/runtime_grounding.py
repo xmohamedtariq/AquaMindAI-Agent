@@ -5,7 +5,10 @@ from pathlib import Path
 from typing import Any
 
 from src.agent.state import AgentState
+from src.tools.normalization import normalization_context
 from src.knowledge.case_library import KnowledgeCase
+from src.knowledge.activation import build_activation, reconcile_rule_evidence, operator_evidence_schema
+from src.knowledge.root_cause import build_root_cause_comparison, comparison_summary
 from src.knowledge.diagnostic_engine import (
     DiagnosticDecision,
     DiagnosticMatch,
@@ -425,6 +428,13 @@ def apply_source_grounding(
         )
     )
 
+    reconciliation = reconcile_rule_evidence(evidence_bundle, state)
+    evidence_bundle["policy_note"] = (
+        "Raw trend directions are not promoted to normalized evidence. Only complete Phase 02 "
+        "reference screening contributes normalized flow/salt-passage directions and comparable "
+        "observed pressure drop. Structured operator observations require independent review; "
+        "conflicting directions are withheld. No physical action is authorized."
+    )
     decision = engine.decide(
         evidence_bundle[
             "rule_evidence"
@@ -467,6 +477,31 @@ def apply_source_grounding(
         )
     )
 
+    updated["source_grounding"]["evidence_activation"] = build_activation(
+        engine, evidence_bundle, reconciliation, vocabulary_path
+    )
+    if reconciliation["conflicts"]:
+        updated["conclusion"] = (str(updated.get("conclusion", "")) +
+            " Supplied and computed evidence conflict; reconcile the observations before relying on any hypothesis.")
+
+    # Keep the legacy fault-rule outcome, but surface contradictory normalized
+    # evidence alongside it; a screening estimate never authorizes intervention.
+    for observation in reversed(state.observations):
+        if observation.get("source") == "calculate_plant_kpis":
+            content = observation.get("content")
+            normalization = content.get("normalization") if isinstance(content, dict) else None
+            if isinstance(normalization, dict):
+                context = normalization_context(normalization)
+                if context:
+                    updated["normalization_context"] = context
+                    updated["conclusion"] = f'{updated.get("conclusion", "")} {context["message"]}'.strip()
+            break
+
+    updated["root_cause_comparison"] = build_root_cause_comparison(
+        engine, updated["source_grounding"]["evidence_activation"], updated,
+        operator_fields=(item["name"] for item in operator_evidence_schema(vocabulary_path)),
+    )
+    updated["conclusion"] = f'{updated.get("conclusion", "")} {comparison_summary(updated["root_cause_comparison"])}'.strip()
     return updated
 
 

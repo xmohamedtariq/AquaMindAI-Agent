@@ -8,7 +8,9 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from src.knowledge.activation import operator_evidence_schema
 from web_app import (
+    EVIDENCE_VOCABULARY,
     UPLOAD_ROOT,
     _build_runtime,
     _call_runtime,
@@ -281,6 +283,19 @@ with st.sidebar:
         height=150,
     )
 
+    operator_context = {}
+    with st.expander("Engineering observations (optional)"):
+        st.caption("Only independently observed facts. Unknown is omitted. Assertions require verification and authorize no physical action.")
+        fields = {f["name"]: f for f in operator_evidence_schema(EVIDENCE_VOCABULARY)}
+        scope = hashlib.sha256(f"{plant_id}|{dataset_path}".encode()).hexdigest()[:12]
+        chosen = st.multiselect("Observation fields", list(fields), format_func=lambda name: name.replace("_", " "), key=f"observations_{scope}")
+        for name in chosen:
+            field = fields[name]
+            choices = [None, True, False] if field["type"] == "boolean" else [None] + [v for v in field["allowed_values"] if v != "unknown"]
+            value = st.selectbox(name.replace("_", " "), choices, key=f"observation_{scope}_{name}", format_func=lambda v: "Unknown / not supplied" if v is None else "Observed / yes" if v is True else "Confirmed absent / no" if v is False else str(v), help=field["description"])
+            if value is not None:
+                operator_context[name] = value
+
     run_clicked = st.button(
         "Run Investigation",
         type="primary",
@@ -412,6 +427,7 @@ if run_clicked:
                     request=user_request.strip(),
                     plant_id=plant_id.strip() or "aquamind-demo-plant",
                     task_id=task_id,
+                    diagnostic_context=operator_context,
                 )
 
                 simplified = _simplify_result(
@@ -469,11 +485,99 @@ if isinstance(simplified, dict):
         unsafe_allow_html=True,
     )
 
+    normalization = as_dict(as_dict(simplified.get("dataset")).get("normalization"))
+    if normalization:
+        with st.expander("RO Performance Normalization", expanded=bool(normalization.get("latest"))):
+            st.write(normalization.get("reason", "Unavailable"))
+            latest = as_dict(normalization.get("latest"))
+            delta = as_dict(normalization.get("delta_pct"))
+            if latest:
+                cols = st.columns(3)
+                for col, key, title, unit in zip(cols,
+                    ("permeate_flow_m3_h", "normalized_permeate_flow_m3_h", "normalized_salt_passage_pct"),
+                    ("Observed flow", "Normalized flow", "Normalized salt passage"), ("m3/h", "m3/h", "%")):
+                    change = delta.get(key)
+                    col.metric(title, f"{latest[key]:.3f} {unit}", None if change is None else f"{change:+.1f}%", delta_color="off")
+            st.caption("Declared reference; screening only. Pressure drop is observed, not normalized. Engineer verification required.")
+            if normalization.get("missing_fields"):
+                st.write("Missing fields:", normalization["missing_fields"])
+
+    early = as_dict(as_dict(simplified.get("dataset")).get("early_warning"))
+    if early:
+        with st.expander("Early Warning Intelligence", expanded=bool(early.get("review_metrics"))):
+            st.write(early.get("reason", "Unavailable"))
+            st.caption(early.get("note", "Screening only."))
+            if early.get("reference_start"):
+                st.caption(f"Reference: {early['reference_kind']} | {early['reference_start']} to {early['reference_end']} | scanned {early['scanned_count']}/{early['record_count']} readings")
+            if early.get("normalization_comparison") == "raw_flow_alert_not_supported_by_normalized_flow":
+                st.warning("Observed flow alert is not supported by normalized flow. Check operating conditions before inferring membrane degradation.")
+            if early.get("cooccurring_raw_metrics"):
+                st.write("Co-occurring raw signals (not causal):", early["cooccurring_raw_metrics"])
+            for key, metric in early.get("metrics", {}).items():
+                st.write(f"{key.replace('_', ' ')} — {metric['status']} | {metric['episode_count']} sustained episodes, {metric['transient_episode_count']} transient")
+                change = metric.get("latest_deterioration_pct")
+                if change is not None:
+                    st.caption(f"Relative deterioration: {change:+.2f}% (positive = deterioration)")
+                if metric.get("current_event"):
+                    st.write(metric["current_event"])
+                if metric.get("reason"):
+                    st.caption(metric["reason"])
+
+    activation = as_dict(simplified.get("evidence_activation"))
+    if activation:
+        with st.expander("Engineering evidence coverage", expanded=True):
+            counts = activation.get("status_counts", {})
+            st.caption(f"{activation['operational_rule_count']} operational rules screened; {activation['separate_safety_rule_count']} separate safety rules. Matches are advisory, not verified diagnoses.")
+            a, b, c = st.columns(3)
+            a.metric("Matched", counts.get("matched", 0))
+            b.metric("Incomplete", counts.get("missing_evidence", 0))
+            c.metric("Contradicted", counts.get("contradicted", 0))
+            if activation.get("conflicts"):
+                st.warning("Supplied and computed observations conflict. Reconcile before relying on a hypothesis.")
+                st.write(activation["conflicts"])
+            for row in activation.get("matches", []):
+                st.write(f"{row['case_id']} — {row['title']} ({row['outcome_type']})")
+                st.caption("; ".join(f"{f}: {activation['evidence'].get(f)} [{activation['provenance'].get(f)}]" for f in row["matched_fields"]))
+                st.caption("Sources: " + ", ".join(row["source_ids"]))
+            for row in activation.get("candidates", []):
+                st.write(f"Evidence gap: {row['title']}")
+                st.caption("Missing: " + "; ".join(" OR ".join(group) for group in row["missing_groups"]))
+            st.caption(activation["policy_note"])
+
+    review = as_dict(simplified.get("root_cause_comparison"))
+    if review:
+        st.subheader("Root Cause Intelligence")
+        st.caption(review.get("policy_note", ""))
+        st.write(review["status"].replace("_", " "))
+        if review["status"] == "blocked_by_guard":
+            st.warning("Fault comparison withheld by diagnostic guard.")
+        elif review["status"] == "reconcile_evidence":
+            st.warning("Reconcile evidence before relying on a fault hypothesis.")
+        if review.get("legacy_primary_label"):
+            st.caption("Initial pattern: " + review["legacy_primary_label"].replace("_", " "))
+        for hypothesis in review.get("hypotheses", []):
+            rank = hypothesis.get("review_rank")
+            prefix = f"Review {rank} | " if rank is not None else ""
+            with st.expander(prefix + hypothesis["label"].replace("_", " ") + " | " + hypothesis["status"].replace("_", " ")):
+                for case in hypothesis["cases"]:
+                    st.write(f"{case['case_id']} — {case['title']} | {case['met_groups']}/{case['required_groups']} required groups met")
+                    for group in case["groups"]:
+                        st.caption(group["status"] + ": " + " OR ".join(f"{c['field']}: {c['observed']} ({c['provenance']}) | rule {c['operator']} {c['expected']} | {c['status']}" for c in group["alternatives"]))
+                    st.caption("Sources: " + ", ".join(case["source_ids"]))
+                    st.write(case["verification_steps"])
+        if review.get("context_findings"):
+            with st.expander("Operating-condition context — not faults"):
+                st.write(review["context_findings"])
+        if review.get("next_checks"):
+            with st.expander("Evidence to obtain or reconcile", expanded=True):
+                for check in review["next_checks"]:
+                    st.write(f"{check['field']} | {check['affected_label_count']} candidate labels — {check['instruction']}")
+
     label = diagnosis_label(simplified)
 
     if label:
-        st.subheader("Likely Cause")
-        st.success(label)
+        st.subheader("Initial Diagnostic Hypothesis")
+        st.write(label)
 
     recommendations = extract_recommendations(simplified)
 

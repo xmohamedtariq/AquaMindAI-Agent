@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f6f9fc" />
   <title>AquaMindAI-Agent</title>
-  <link rel="stylesheet" href="/assets/styles.css?v=20261027-signature-3" />
-  <script defer src="/assets/app.js?v=20261027-signature-3"></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=20261210-championship-05" />
+  <script defer src="/assets/app.js?v=20261210-championship-05"></script>
 </head>
 <body>
   <div id="nameGate" class="name-gate">
@@ -96,6 +96,7 @@
               <label class="square-tool file-tool">＋<input id="uploadFile" type="file" accept=".csv,text/csv" hidden /></label>
               <label class="tool-button file-tool">⌕ Attach<input id="attachFile" type="file" accept=".csv,text/csv" hidden /></label>
               <button id="plantDataButton" class="tool-button">▱ Plant Data</button>
+              <button id="openEvidenceWorkspace" class="tool-button" type="button">Evidence</button>
               <span class="composer-spacer"></span>
               <button id="helpButton" class="square-tool">?</button>
             </div>
@@ -110,6 +111,32 @@
           <div class="results-body">
             <h2>Key Operating Indicators – Train 1</h2>
             <div id="kpiGrid" class="kpi-grid"></div>
+            <details class="card normalization-card" open>
+              <summary>RO Performance Normalization <span id="normStatus"></span></summary>
+              <p id="normMessage" class="normalization-note"></p>
+              <div id="normMetrics" class="normalization-metrics"></div>
+              <div id="normTrend" class="normalization-trend"></div>
+              <p id="normReference" class="normalization-note"></p>
+              <a href="https://www.dupont.com/content/dam/water/amer/us/en/water/public/documents/en/RO-NF-FilmTec-Manual-45-D01504-en.pdf" target="_blank" rel="noopener noreferrer">Engineering reference: FilmTec, section 5.6.6</a>
+            </details>
+
+            <details class="card normalization-card early-warning-card" open>
+              <summary>Early Warning Intelligence <span id="earlyWarningStatus"></span></summary>
+              <p id="earlyWarningMessage" class="normalization-note"></p>
+              <div id="earlyWarningMetrics" class="normalization-metrics"></div>
+              <label class="early-warning-picker" for="earlyWarningMetric">Trend and thresholds <select id="earlyWarningMetric"></select></label>
+              <div id="earlyWarningChart" class="normalization-trend"></div>
+              <div id="earlyWarningEvents" class="normalization-note"></div>
+              <p id="earlyWarningNote" class="normalization-note"></p>
+            </details>
+
+            <details class="card normalization-card root-cause-card" open>
+              <summary>Root Cause Intelligence <span id="rootCauseStatus"></span></summary>
+              <p id="rootCauseNotice" class="normalization-note" aria-live="polite">Run an investigation to compare diagnostic rule patterns.</p>
+              <div id="rootCauseResults"></div>
+              <div id="rootCauseChecks"></div>
+              <p id="rootCausePolicy" class="normalization-note"></p>
+            </details>
 
             <div class="middle-grid">
               <div class="chart-card card">
@@ -131,7 +158,7 @@
 
             <div class="bottom-grid">
               <div class="bottom-card card">
-                <div class="card-head"><strong>⚗ Active Hypothesis</strong><div class="card-head-actions"><button id="explainHypothesis" class="view-all" type="button">Explain</button><span class="verification-pill">Verification Required</span></div></div>
+                <div class="card-head"><strong>⚗ Initial Hypothesis</strong><div class="card-head-actions"><button id="explainHypothesis" class="view-all" type="button">Explain</button><span class="verification-pill">Verification Required</span></div></div>
                 <div class="bottom-body"><strong id="hypothesisTitle" class="hypothesis-title">Awaiting investigation</strong><p id="hypothesisCopy">Run an investigation to generate a source-grounded diagnostic hypothesis.</p></div>
               </div>
               <div class="bottom-card card">
@@ -162,5 +189,15 @@
     <div id="toast" class="toast"></div>
     <div id="datasetDrawer" class="drawer"><div class="drawer-head"><strong>Plant Data</strong><button id="closeDrawer">×</button></div><div id="datasetList" class="drawer-list"></div></div>
   </div>
+  <dialog id="evidenceWorkspace" class="evidence-workspace" aria-labelledby="evidenceWorkspaceTitle">
+    <header><div><h2 id="evidenceWorkspaceTitle">Engineering Evidence Workspace</h2><p id="evidenceScope"></p></div><button id="closeEvidenceWorkspace" class="tool-button" type="button">Close</button></header>
+    <p class="evidence-note">Report only independently observed facts for this train and dataset. Unknown means omit. A rule match is not a verified fault, probability, or permission to operate equipment.</p>
+    <div id="activationSummary" class="activation-summary"></div>
+    <div id="activationMatches"></div>
+    <div id="activationGaps"></div>
+    <div class="evidence-controls"><input id="evidenceSearch" type="search" placeholder="Search observations (SDI, bio, seal...)" aria-label="Search observations" /><button id="showEvidenceGaps" class="tool-button" type="button">Suggested fields</button><button id="showAllEvidence" class="tool-button" type="button">All fields</button></div>
+    <p id="evidenceCount" class="evidence-note"></p><div id="operatorEvidenceFields" class="operator-evidence-fields"></div>
+    <footer><button id="clearEvidenceDraft" class="tool-button" type="button">Clear observations</button><button id="runWithEvidence" class="primary" type="button">Investigate with observations</button></footer>
+  </dialog>
 </body>
 </html>

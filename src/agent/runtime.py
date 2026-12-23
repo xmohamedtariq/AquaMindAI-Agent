@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from src.agent.adaptive_planner import AdaptivePlanner, knowledge_query
 from src.agent.hybrid_planner import HybridPlanner
 from src.agent.loop import AgentLoop
 from src.agent.planner import Planner
@@ -93,6 +94,7 @@ class RuntimeConfig:
     evidence_vocabulary_path: str | Path | None = None
     diagnostic_top_k: int = 5
 
+    adaptive_planning: bool = False
     llm_enabled: bool = False
     llm_model: str = "gemini-3.5-flash-lite"
     llm_input_per_million_usd: float = 0.30
@@ -264,6 +266,24 @@ class AquaMindRuntime:
         reasoner: Any | None,
     ) -> Planner:
         """Build deterministic or hybrid LLM-assisted planning."""
+
+        if self.config.adaptive_planning:
+            if self.config.llm_enabled and reasoner is None:
+                try:
+                    reasoner = GeminiReasoner(model=self.config.llm_model,
+                                              max_output_tokens=self.config.llm_max_output_tokens)
+                except Exception:
+                    # Local deterministic planning still works without a provider.
+                    reasoner = None
+            return AdaptivePlanner(
+                reasoner=reasoner if self.config.llm_enabled else None,
+                usage_recorder=self._record_reasoning_usage,
+                budget_guard=self._can_afford_reasoning,
+                fallback_logger=self._log_reasoning_fallback,
+                model=self.config.llm_model,
+                preflight_input_tokens=self.config.llm_preflight_input_tokens,
+                max_output_tokens=self.config.llm_max_output_tokens,
+            )
 
         if not self.config.llm_enabled:
             return Planner()
@@ -574,15 +594,16 @@ class AquaMindRuntime:
         through the actual MCP client.
         """
 
-        return self._run_async(
-            self.knowledge_client.search(
-                state.user_request,
-                limit=(
-                    self.config
-                    .knowledge_limit
-                ),
-            )
+        query = state.user_request
+        strategy = None
+        if self.config.adaptive_planning:
+            query, strategy = knowledge_query(state)
+        result = self._run_async(
+            self.knowledge_client.search(query, limit=self.config.knowledge_limit)
         )
+        if strategy is not None and isinstance(result, dict):
+            result = dict(result, retrieval_strategy=strategy, retrieval_query=query)
+        return result
 
     def _make_report_tool(
         self,

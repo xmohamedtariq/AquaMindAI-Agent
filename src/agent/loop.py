@@ -533,6 +533,13 @@ class AgentLoop:
             ):
                 continue
 
+            # Preserve the rejected diagnostic evidence for audit and operator review,
+            # without treating it as a successful diagnosis or continuing execution.
+            if (state.planning_mode == "adaptive" and action == AgentAction.DIAGNOSE.value
+                and reflection.termination_reason == TerminationReason.INSUFFICIENT_EVIDENCE
+                and isinstance(observation, dict) and observation.get("success") is True):
+                state.add_observation(source=action, content=observation)
+
             # STOP or REQUEST_APPROVAL.
             return (
                 self

@@ -18,11 +18,17 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.agent.runtime import AquaMindRuntime, RuntimeConfig
+from src.tools.normalization import normalize_ro_performance
+from src.tools.early_warning import analyze_early_warnings
+from src.knowledge.activation import operator_evidence_schema, validate_operator_evidence
+from src.knowledge.evidence_adapter import EvidenceAdapterError
+from src.tools.validation import validate_sensor_records
 
 
 APP_TITLE = "AquaMindAI-Agent"
 PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_ROOT = (PROJECT_ROOT / "data").resolve()
+EVIDENCE_VOCABULARY = PROJECT_ROOT / "knowledge" / "evidence_vocabulary.json"
 FRONTEND_ROOT = (PROJECT_ROOT / "frontend").resolve()
 
 # Vercel Functions expose the deployed project as read-only at runtime.
@@ -55,6 +61,7 @@ class InvestigationRequest(BaseModel):
     user_request: str = Field(min_length=3, max_length=2000)
     plant_id: str = Field(default="RO-TRAIN-01", min_length=1, max_length=120)
     user_name: str = Field(default="Operator", max_length=120)
+    diagnostic_context: dict[str, Any] = Field(default_factory=dict)
 
 
 class SaveRequest(BaseModel):
@@ -182,6 +189,7 @@ def _runtime_config(dataset_path: Path) -> RuntimeConfig:
         "db_path": RUNTIME_ROOT / "aquamind_memory.db",
         "audit_path": RUNTIME_ROOT / "aquamind_audit.jsonl",
         "audit_log_path": RUNTIME_ROOT / "aquamind_audit.jsonl",
+        "adaptive_planning": _env_flag("AQUAMIND_ADAPTIVE_PLANNING", True),
         "llm_enabled": llm_requested and gemini_key_available,
         "llm_model": llm_model,
         "budget_cap_usd": _env_positive_float(
@@ -217,7 +225,7 @@ def _build_runtime(dataset_path: Path) -> AquaMindRuntime:
     return AquaMindRuntime(config)
 
 
-def _call_runtime(runtime: AquaMindRuntime, *, request: str, plant_id: str, task_id: str) -> dict[str, Any]:
+def _call_runtime(runtime: AquaMindRuntime, *, request: str, plant_id: str, task_id: str, diagnostic_context: dict[str, Any] | None = None) -> dict[str, Any]:
     signature = inspect.signature(runtime.run)
     kwargs: dict[str, Any] = {}
     aliases = {
@@ -228,6 +236,7 @@ def _call_runtime(runtime: AquaMindRuntime, *, request: str, plant_id: str, task
         "plant_id": plant_id,
         "plant": plant_id,
         "task_id": task_id,
+        "diagnostic_context": validate_operator_evidence(diagnostic_context, EVIDENCE_VOCABULARY),
     }
     for name, parameter in signature.parameters.items():
         if name in aliases:
@@ -308,7 +317,12 @@ def _dataset_summary(path: Path) -> dict[str, Any]:
     if not labels:
         labels = [str(i + 1) for i in range(len(flow_series))]
     baseline = float(flow_series.iloc[: max(1, min(len(flow_series)//3, 30))].mean()) if not flow_series.empty else None
+    # Use the same validated input and engine as the investigation KPI tool.
+    validated = validate_sensor_records(df.astype(object).where(pd.notna(df), None).to_dict(orient="records"))
+    normalization = normalize_ro_performance(validated.get("records", []))
     return {
+        "normalization": normalization,
+        "early_warning": analyze_early_warnings(validated.get("records", [])),
         "filename": path.name,
         "row_count": int(len(df)),
         "metrics": metrics,
@@ -358,7 +372,7 @@ def _simplify_result(result: dict[str, Any], dataset_path: Path, task_id: str) -
         elif isinstance(node, list):
             for child in node:
                 walk(child)
-    walk(diagnosis)
+    walk({key: value for key, value in diagnosis.items() if key != "root_cause_comparison"})
     source_ids = list(dict.fromkeys(source_ids))
 
     trace = result.get("react_trace") if isinstance(result.get("react_trace"), list) else []
@@ -368,7 +382,7 @@ def _simplify_result(result: dict[str, Any], dataset_path: Path, task_id: str) -
             continue
         action = item.get("action") or item.get("tool") or item.get("step") or item.get("event") or "Agent step"
         summary = item.get("decision_summary") or item.get("summary") or item.get("status") or ""
-        activity.append({"action": str(action), "summary": str(summary)})
+        activity.append({"action": str(action), "summary": str(summary), "phase": item.get("phase"), "status": item.get("status")})
 
     final_answer = getattr(state, "final_answer", None) if state is not None else None
     termination_reason = getattr(state, "termination_reason", None) if state is not None else None
@@ -391,9 +405,12 @@ def _simplify_result(result: dict[str, Any], dataset_path: Path, task_id: str) -
             "verification_steps": _jsonable(recommendations),
             "source_ids": source_ids,
         },
+        "evidence_activation": _jsonable((diagnosis.get("source_grounding") or {}).get("evidence_activation")),
+        "root_cause_comparison": _jsonable(diagnosis.get("root_cause_comparison")),
         "anomaly": _jsonable(anomaly),
         "validation": _jsonable(validation),
         "activity": activity,
+        "planning_mode": getattr(state, "planning_mode", "legacy"),
         "safety_assessment": _jsonable(result.get("safety_assessment")),
         "audit_integrity": _jsonable(result.get("audit_integrity")),
     }
@@ -429,18 +446,28 @@ async def upload(file: UploadFile = File(...)) -> dict[str, Any]:
     return {"name": destination.name, "summary": _dataset_summary(destination)}
 
 
+@app.get("/api/evidence-schema")
+def evidence_schema() -> dict[str, Any]:
+    return {"fields": operator_evidence_schema(EVIDENCE_VOCABULARY),
+            "policy": "Operator-supplied observations require independent review. Unknown observations must be omitted. No permission is granted."}
+
+
 @app.post("/api/investigate")
 def investigate(payload: InvestigationRequest) -> dict[str, Any]:
+    try:
+        context = validate_operator_evidence(payload.diagnostic_context, EVIDENCE_VOCABULARY)
+    except EvidenceAdapterError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     dataset_path = _resolve_dataset(payload.dataset)
     task_id = (
         "ops-"
         + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         + "-"
-        + hashlib.sha1(f"{payload.plant_id}|{payload.user_request}|{dataset_path}".encode()).hexdigest()[:8]
+        + hashlib.sha1(f"{payload.plant_id}|{payload.user_request}|{dataset_path}|{json.dumps(context, sort_keys=True)}".encode()).hexdigest()[:8]
     )
     try:
         runtime = _build_runtime(dataset_path)
-        result = _call_runtime(runtime, request=payload.user_request, plant_id=payload.plant_id, task_id=task_id)
+        result = _call_runtime(runtime, request=payload.user_request, plant_id=payload.plant_id, task_id=task_id, diagnostic_context=context)
     except Exception as exc:
         error_id = hashlib.sha1(f"{type(exc).__name__}|{exc}".encode()).hexdigest()[:8].upper()
         raise HTTPException(status_code=500, detail=f"Investigation failed. Reference: {error_id}") from exc
@@ -540,6 +567,7 @@ class AgentRequest(BaseModel):
     dataset: str | None = None
     plant_id: str = Field(default="RO-TRAIN-01", min_length=1, max_length=120)
     user_name: str = Field(default="Operator", max_length=120)
+    diagnostic_context: dict[str, Any] = Field(default_factory=dict)
     task_id: str | None = None
 
 
@@ -941,7 +969,11 @@ def universal_agent(payload: AgentRequest) -> dict[str, Any]:
             "safety_blocked": True,
         }
 
-    route = _route_intent(payload.message, payload.task_id)
+    try:
+        context = validate_operator_evidence(payload.diagnostic_context, EVIDENCE_VOCABULARY)
+    except EvidenceAdapterError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    route = "investigation" if context else _route_intent(payload.message, payload.task_id)
 
     if route == "clarify":
         return {
@@ -994,6 +1026,7 @@ def universal_agent(payload: AgentRequest) -> dict[str, Any]:
                 user_request=payload.message,
                 plant_id=payload.plant_id,
                 user_name=payload.user_name,
+                diagnostic_context=context,
             )
         )
     except HTTPException as exc:

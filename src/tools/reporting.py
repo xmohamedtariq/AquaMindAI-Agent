@@ -1,3 +1,4 @@
+from src.tools.early_warning import early_warning_summary
 from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
@@ -232,6 +233,10 @@ def build_incident_report(
             "was produced."
         )
 
+    temporal_summary = early_warning_summary((anomalies or {}).get("early_warning"))
+    if temporal_summary:
+        conclusion += " " + temporal_summary
+
     report = {
         "report_version":
             "1.1",
@@ -259,6 +264,7 @@ def build_incident_report(
             ),
         "recommendations":
             recommendations,
+        "root_cause_comparison": diagnosis.get("root_cause_comparison"),
         "evidence": {
             "validation":
                 validation,
@@ -298,6 +304,17 @@ def build_incident_report(
             "shutdown operations."
         ),
     }
+
+    if state.planning_mode == "adaptive":
+        searches = [item["content"] for item in state.observations
+                    if item.get("source") == KNOWLEDGE_SOURCE and isinstance(item.get("content"), dict)]
+        report["planning"] = {
+            "mode": state.planning_mode,
+            "executed_tools": [item.get("source") for item in state.observations] + ["generate_incident_report"],
+            "knowledge_attempts": [{key: item.get(key) for key in ("retrieval_strategy", "retrieval_query", "match_count")} for item in searches],
+            "historical_context_retrieved": memory is not None,
+            "contextual_knowledge_gap": not searches or not isinstance(searches[-1].get("match_count"), int) or searches[-1]["match_count"] <= 0,
+        }
 
     return {
         "success": True,

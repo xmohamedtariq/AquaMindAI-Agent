@@ -64,6 +64,7 @@ class AgentState(BaseModel):
     output_tokens: int = 0
 
     # Agent investigation artifacts
+    planning_mode: str = "legacy"
     plan: list[str] = Field(default_factory=list)
 
     observations: list[dict[str, Any]] = Field(

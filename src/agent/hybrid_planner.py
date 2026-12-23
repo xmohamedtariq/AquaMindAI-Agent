@@ -1,4 +1,4 @@
-from collections.abc import Callable
+﻿from collections.abc import Callable
 from typing import Any
 
 from src.agent.planner import AgentAction, PlanDecision, Planner
@@ -12,12 +12,13 @@ FallbackLogger = Callable[[AgentState, Exception], None]
 
 class HybridPlanner(Planner):
     """
-    Deterministic policy planner with an optional LLM reasoning layer.
+    Bounded agentic planner with deterministic safety fallback.
 
-    Tool selection remains deterministic and safety-constrained. The LLM
-    can only provide the public decision summary for the already-approved
-    candidate action. If the model is unavailable, AquaMind falls back to
-    the deterministic reason without interrupting the investigation.
+    - In review mode (default for backwards compatibility), the deterministic
+      policy picks the action and Gemini provides the audit-safe rationale.
+    - In agentic mode (agentic_mode=True), Gemini dynamically selects the next
+      approved action from the computed allowlist of remaining safe tools.
+      Any invalid/disallowed choice or API error falls back safely to policy.
     """
 
     def __init__(
@@ -30,6 +31,7 @@ class HybridPlanner(Planner):
         model: str = "gemini-3.5-flash-lite",
         preflight_input_tokens: int = 6000,
         max_output_tokens: int = 160,
+        agentic_mode: bool = False,
     ) -> None:
         self.reasoner = reasoner
         self.usage_recorder = usage_recorder
@@ -38,6 +40,32 @@ class HybridPlanner(Planner):
         self.model = model
         self.preflight_input_tokens = preflight_input_tokens
         self.max_output_tokens = max_output_tokens
+        self.agentic_mode = agentic_mode
+
+    def _allowed_next_actions(self, state: AgentState) -> list[str]:
+        """Compute the strictly bounded set of valid next actions."""
+        if not self._has_observation(state, AgentAction.VALIDATE_DATA.value):
+            return [AgentAction.VALIDATE_DATA.value]
+
+        ordered = (
+            AgentAction.CALCULATE_KPIS,
+            AgentAction.DETECT_ANOMALIES,
+            AgentAction.SEARCH_KNOWLEDGE,
+            AgentAction.SEARCH_MEMORY,
+            AgentAction.DIAGNOSE,
+            AgentAction.GENERATE_REPORT,
+        )
+        remaining = [
+            action.value
+            for action in ordered
+            if not self._has_observation(state, action.value)
+        ]
+
+        if self._has_observation(state, AgentAction.DIAGNOSE.value):
+            if AgentAction.GENERATE_REPORT.value not in remaining:
+                remaining.append(AgentAction.FINALIZE.value)
+
+        return remaining or [AgentAction.FINALIZE.value]
 
     def next_action(self, state: AgentState) -> PlanDecision:
         deterministic = super().next_action(state)
@@ -65,6 +93,32 @@ class HybridPlanner(Planner):
             )
 
         try:
+            if self.agentic_mode and hasattr(self.reasoner, "choose_next_action"):
+                allowed = self._allowed_next_actions(state)
+                result = self.reasoner.choose_next_action(
+                    state=state,
+                    allowed_actions=allowed,
+                    fallback_action=deterministic.action.value,
+                    fallback_reason=deterministic.reason,
+                )
+                chosen_value = result.selected_action
+                if chosen_value not in allowed:
+                    raise RuntimeError(
+                        f"Disallowed agentic action: {chosen_value!r}"
+                    )
+                chosen_action = AgentAction(chosen_value)
+                termination = (
+                    TerminationReason.FINAL_ANSWER
+                    if chosen_action == AgentAction.FINALIZE
+                    else None
+                )
+                self.usage_recorder(state, result.usage)
+                return PlanDecision(
+                    action=chosen_action,
+                    reason=result.decision_summary,
+                    termination_reason=termination,
+                )
+
             result = self.reasoner.review_candidate(
                 state=state,
                 candidate_action=deterministic.action.value,

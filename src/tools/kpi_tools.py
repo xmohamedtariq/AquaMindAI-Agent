@@ -3,6 +3,7 @@ from math import isfinite
 from typing import Any
 
 from src.agent.state import AgentState
+from src.tools.normalization import normalize_ro_performance
 
 
 VALIDATION_SOURCE = "validate_sensor_data"
@@ -448,6 +449,7 @@ def calculate_plant_kpis(
             records
         ),
         "kpis": kpis,
+        "normalization": normalize_ro_performance(records),
         "available_kpis": (
             available_kpis
         ),

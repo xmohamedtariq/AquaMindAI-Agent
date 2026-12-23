@@ -13,6 +13,11 @@ const state = {
   currentTaskId: null,
   lastRelatedCases: [],
   lastSources: [],
+  evidenceFields: null,
+  evidenceDraft: {},
+  evidenceActivation: null,
+  rootCauseComparison: null,
+  evidenceSuggestedOnly: false,
 };
 
 document.documentElement.dataset.theme = state.theme;
@@ -196,14 +201,120 @@ function renderChart(summary) {
   values.forEach((v, i) => { ctx.beginPath(); ctx.arc(x(i), y(v), 2.2, 0, Math.PI * 2); ctx.fill(); });
 }
 
+function renderNormalization(n) {
+  const status = $('#normStatus'), msg = $('#normMessage'), metrics = $('#normMetrics'), trend = $('#normTrend'), ref = $('#normReference');
+  if (!status || !msg || !metrics || !trend || !ref) return;
+  metrics.replaceChildren(); trend.replaceChildren(); ref.textContent = '';
+  status.textContent = n?.status === 'available' ? 'Screening available' : n?.status === 'partial' ? 'Partial data' : 'Unavailable';
+  msg.textContent = n?.reason || 'Upload a dataset with explicit normalization fields.';
+  if (n?.missing_fields?.length) msg.textContent += ' Missing: ' + n.missing_fields.join(', ') + '.';
+  const latest = n?.latest;
+  if (latest) {
+    const fields = [
+      ['Observed flow', 'permeate_flow_m3_h', 'm³/h', 2],
+      ['Normalized flow', 'normalized_permeate_flow_m3_h', 'm³/h', 2],
+      ['Normalized salt passage', 'normalized_salt_passage_pct', '%', 3],
+      ['Net driving pressure', 'net_driving_pressure_bar', 'bar', 2],
+      ['Temperature correction', 'temperature_correction_factor', '', 3],
+      ['Observed pressure drop', 'observed_differential_pressure_bar', 'bar', 2],
+    ];
+    fields.forEach(([label,key,unit,decimals]) => {
+      const card = document.createElement('div'), name = document.createElement('small'), value = document.createElement('strong'), change = document.createElement('small');
+      name.textContent = label; value.textContent = `${fmt(latest[key],decimals)} ${unit}`.trim();
+      const d = n.delta_pct?.[key];
+      change.textContent = key === 'observed_differential_pressure_bar' && !n.differential_pressure_comparable
+        ? 'Conditions differ; not normalized' : Number.isFinite(d) ? `${d >= 0 ? '+' : ''}${d.toFixed(1)}% vs reference` : 'Current estimate';
+      card.append(name,value,change); metrics.append(card);
+    });
+  }
+  const rows = n?.series || [];
+  if (rows.length > 1) {
+    const vals = rows.flatMap(r => [r.observed_flow_m3_h,r.normalized_flow_m3_h]).filter(Number.isFinite);
+    if (vals.length) {
+      const lo = Math.min(...vals), hi = Math.max(...vals), span = hi-lo || 1;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 600 120'); svg.setAttribute('role','img');
+      svg.setAttribute('aria-label','Observed and normalized flow, last up to 90 readings; gaps indicate invalid measurements');
+      const add = (key,color) => {
+        let d = '', prev = false;
+        rows.forEach((r,i) => { const v = r[key]; if (!Number.isFinite(v)) { prev=false; return; }
+          d += `${prev?'L':'M'}${10+i*580/(rows.length-1)},${105-(v-lo)/span*90} `; prev=true; });
+        const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('d',d); path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','2.5'); svg.append(path);
+      };
+      add('observed_flow_m3_h','#64748b'); add('normalized_flow_m3_h','#0891b2');
+      const legend = document.createElement('small'); legend.textContent = 'Gray: observed flow · Teal: normalized flow · m³/h (last readings)';
+      trend.append(svg,legend);
+    }
+  }
+  if (n?.reference_start) ref.textContent = `Declared reference: ${n.reference_start} – ${n.reference_end} (${n.reference_count} rows). Valid rows: ${n.valid_record_count}/${n.record_count}. Screening only; engineer verification required. Existing diagnoses use observed signals.`;
+}
+
+function renderEarlyWarning(result) {
+  const status = $('#earlyWarningStatus'), msg = $('#earlyWarningMessage'), cards = $('#earlyWarningMetrics');
+  const picker = $('#earlyWarningMetric'), chart = $('#earlyWarningChart'), events = $('#earlyWarningEvents'), note = $('#earlyWarningNote');
+  if (![status,msg,cards,picker,chart,events,note].every(Boolean)) return;
+  cards.replaceChildren(); picker.replaceChildren(); chart.replaceChildren(); events.replaceChildren();
+  picker.onchange = null; picker.disabled = true;
+  const metrics = result?.metrics || {};
+  const active = result?.active_metrics?.length || 0;
+  const review = result?.review_metrics?.length || 0;
+  status.textContent = result?.status !== 'available' ? 'Unavailable' : active ? `${active} sustained alerts` : review ? `${review} pending signals` : 'No active sustained alert';
+  msg.textContent = result?.reason || 'Select timestamped operational data.';
+  if (result?.normalization_comparison === 'raw_flow_alert_not_supported_by_normalized_flow') msg.textContent += ' Observed flow alert is not supported after normalization. Check operating conditions before inferring degradation.';
+  if (result?.normalization_comparison === 'normalized_flow_alert_not_visible_in_raw_flow') msg.textContent += ' Normalized flow alert is not visible in observed flow. Verify independently.';
+  if (result?.cooccurring_raw_metrics?.length) msg.textContent += ` Co-occurring raw signals: ${result.cooccurring_raw_metrics.join(', ').replaceAll('_',' ')}. Co-occurrence does not establish a cause.`;
+  const labels = {permeate_flow:'Observed flow',recovery_rate_pct:'Recovery',salt_passage_pct:'Observed salt passage',pressure_drop:'Observed pressure drop',specific_energy_consumption:'Specific energy',normalized_permeate_flow:'Normalized flow',normalized_salt_passage_pct:'Normalized salt passage'};
+  for (const [key, m] of Object.entries(metrics)) {
+    const card = document.createElement('div'), name = document.createElement('small'), value = document.createElement('strong'), detail = document.createElement('small');
+    name.textContent = labels[key] || key;
+    const change = m.latest_deterioration_pct;
+    value.textContent = Number.isFinite(change) ? `${change >= 0 ? '+' : ''}${change.toFixed(2)}%` : '—';
+    card.dataset.warningState = m.status || 'unavailable';
+    detail.textContent = `${(m.status || 'unavailable').replaceAll('_',' ')} · ${m.episode_count || 0} sustained episodes · ${m.transient_episode_count || 0} transient`;
+    if (m.current_event?.confirmed_timestamp) detail.textContent += ` · ${m.current_event.severity} episode · ${m.current_event.pattern.replaceAll('_',' ')} · confirmed ${m.current_event.confirmed_timestamp}`;
+    card.append(name,value,detail); cards.append(card);
+    if (m.series?.length) { const opt = document.createElement('option'); opt.value = key; opt.textContent = labels[key] || key; picker.append(opt); }
+  }
+  const draw = () => {
+    chart.replaceChildren(); events.replaceChildren();
+    const metric = metrics[picker.value]; if (!metric?.series?.length) return;
+    const rows = metric.series, warn = result.warning_threshold_pct, crit = result.critical_threshold_pct;
+    const vals = rows.map(r=>r.deterioration_pct).filter(Number.isFinite);
+    if (!vals.length || !Number.isFinite(warn) || !Number.isFinite(crit)) return;
+    const lo = Math.min(0,...vals), hi = Math.max(crit,...vals), span = hi-lo || 1;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 600 160'); svg.setAttribute('role','img'); svg.setAttribute('aria-label','Relative deterioration by observation; warning and critical screening thresholds; gaps break lines');
+    const x=i=>25+i*530/Math.max(1,rows.length-1), y=v=>136-(v-lo)/span*118;
+    const addLine=(level,color,label)=>{const line=document.createElementNS(svg.namespaceURI,'line'), text=document.createElementNS(svg.namespaceURI,'text');line.setAttribute('x1','25');line.setAttribute('x2','555');line.setAttribute('y1',y(level));line.setAttribute('y2',y(level));line.setAttribute('stroke',color);line.setAttribute('stroke-dasharray','5 4');text.setAttribute('x','560');text.setAttribute('y',y(level)+4);text.setAttribute('fill','currentColor');text.setAttribute('font-size','10');text.textContent=label;svg.append(line,text);};
+    addLine(warn,'#d97706',`${warn}%`); addLine(crit,'#dc6262',`${crit}%`);
+    let d='', prev=false;
+    rows.forEach((r,i)=>{if(r.gap_before)prev=false;const v=r.deterioration_pct;if(!Number.isFinite(v)){prev=false;return;}d+=`${prev?'L':'M'}${x(i)},${y(v)} `;prev=true;});
+    const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#0891b2');path.setAttribute('stroke-width','2.5');svg.append(path);
+    const caption=document.createElement('small'); caption.textContent=`Positive = deterioration relative to reference. Last ${rows.length} readings, ${rows[0].timestamp} to ${rows.at(-1).timestamp}. Spacing is by reading, not elapsed time.`; chart.append(svg,caption);
+    const title=document.createElement('strong'); title.textContent='Recent sustained episodes'; events.append(title);
+    const list=[...(metric.recent_events || []),...(metric.current_event?[metric.current_event]:[])];
+    if (!list.length) { const p=document.createElement('p'); p.textContent='No sustained or pending episode in the displayed scan.'; events.append(p); }
+    for(const e of list){const p=document.createElement('p');p.textContent=`${e.pattern.replaceAll('_',' ')} · started ${e.start_timestamp} · ${e.confirmed_timestamp ? 'confirmed '+e.confirmed_timestamp : 'pending confirmation'} · peak ${e.peak_deterioration_pct}% · ${e.end_reason ? e.end_reason.replaceAll('_',' ') : 'ongoing'}`;events.append(p);}
+    if(metric.reason){const p=document.createElement('p');p.textContent=metric.reason;events.append(p);}
+  };
+  picker.disabled=!picker.options.length;
+  if (!picker.disabled) {const first=(result.review_metrics||[]).find(k=>metrics[k]?.series?.length); if(first)picker.value=first; picker.onchange=draw; draw();}
+  note.textContent = result?.note || 'Screening only.';
+  if(result?.reference_start) note.textContent += ` Reference: ${result.reference_kind.replaceAll('_',' ')} · ${result.reference_start} to ${result.reference_end}. Scanned ${result.scanned_count}/${result.record_count} rows. Requires ${result.persistence_readings} consecutive readings. Sampling gaps reset streaks.${result.history_truncated?' Earlier history not screened.':''}`;
+}
+
 function renderDataset(summary) {
   state.datasetSummary = summary;
   renderKPIs(summary);
+  renderNormalization(summary.normalization);
+  renderEarlyWarning(summary.early_warning);
   renderChart(summary);
   renderOverview();
 }
 
 async function loadDataset(name) {
+  if (state.dataset !== name) clearEvidenceWorkspace();
   state.dataset = name;
   localStorage.setItem('aquamind_dataset', name);
   try {
@@ -270,6 +381,7 @@ function showRelatedCases() {
 }
 
 function resetInvestigation() {
+  clearEvidenceWorkspace();
   state.lastResult = null;
   state.currentTaskId = null;
   state.lastRelatedCases = [];
@@ -298,22 +410,12 @@ function resetInvestigation() {
 function renderActivity(result) {
   const timeline = $('#activityTimeline');
   const serverActivity = Array.isArray(result.activity) ? result.activity : [];
-  const defaultSteps = [
-    ['Understand the issue','Parsed the operator request and identified relevant operating context'],
-    ['Gather and analyze data','Validated operational data and evaluated current RO performance'],
-    ['Evaluate possible causes','Compared observed evidence with source-grounded troubleshooting patterns'],
-    ['Synthesize findings','Synthesized the most defensible supported hypothesis'],
-    ['Recommend actions','Prepared verification-oriented next steps'],
-  ];
-  const rows = defaultSteps.map((fallback, i) => {
-    const a = serverActivity[i];
-    if (a && typeof a === 'object') return [a.title || a.action || fallback[0], a.summary || a.detail || fallback[1]];
-    if (typeof a === 'string') return [fallback[0], a];
-    return fallback;
-  });
-  const now = new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
-  timeline.innerHTML = rows.map(([s, sub], i) => `<div class="timeline-step done"><span class="step-dot"></span><div><strong>${esc(s)}</strong><small>${esc(sub)}</small></div><time>${i < 3 ? now : ''}</time></div>`).join('');
-  $('#activityStatus').textContent = 'Complete ✓';
+  // Show actual planner decisions; do not invent completed steps or hide replans.
+  const actual = serverActivity.filter(a => a && typeof a === 'object' && ['reason','terminate'].includes(a.phase));
+  const rows = actual.length ? actual : serverActivity.filter(a => a && typeof a === 'object');
+  timeline.innerHTML = rows.length ? rows.map(a => `<div class="timeline-step done"><span class="step-dot"></span><div><strong>${esc(String(a.action || 'Agent step').replaceAll('_',' '))}</strong><small>${esc(a.summary || '')}</small></div><time></time></div>`).join('') : '<p>No execution trace available.</p>';
+  const reason = result.termination_reason || 'Unknown';
+  $('#activityStatus').textContent = reason === 'FINAL_ANSWER' ? 'Complete ✓' : `Stopped: ${reason.replaceAll('_',' ')}`;
 }
 
 function evidenceText(item) {
@@ -328,6 +430,10 @@ function renderResult(result) {
   state.lastRelatedCases = result.related_cases || state.lastRelatedCases || [];
   renderDataset(result.dataset);
   renderActivity(result);
+  state.evidenceActivation = result.evidence_activation || null;
+  state.rootCauseComparison = result.root_cause_comparison || null;
+  renderRootCause(state.rootCauseComparison);
+  renderEvidenceButton();
   const d = result.diagnosis || {};
   $('#hypothesisTitle').textContent = d.id && d.id !== 'Awaiting investigation' ? String(d.id).replaceAll('_', ' ') : 'No actionable diagnosis';
   $('#hypothesisCopy').textContent = d.conclusion || result.final_answer || 'Investigation completed.';
@@ -349,9 +455,10 @@ function renderResult(result) {
   addChat('agent', result.final_answer || 'Investigation completed.');
 }
 
-async function askAgent(text) {
+async function askAgent(text, diagnosticContext = null) {
   const message = String(text || '').trim();
-  if (!message) return;
+  if (!message || $('#sendInvestigation').disabled) return;
+  const requestScope = {dataset: state.dataset, plant: state.plantId};
   addChat('user', message);
   showWorkingActivity();
   renderSuggestions([]);
@@ -364,10 +471,15 @@ async function askAgent(text) {
         dataset:state.dataset || null,
         plant_id:state.plantId,
         user_name:state.userName,
-        task_id:state.currentTaskId,
+        task_id:diagnosticContext ? null : state.currentTaskId,
+        diagnostic_context:diagnosticContext || {},
       })
     });
 
+    if (requestScope.dataset !== state.dataset || requestScope.plant !== state.plantId) {
+      toast('Workspace changed; previous investigation result was not displayed.');
+      return;
+    }
     const route = response.route || 'investigation';
     if (route === 'investigation') {
       state.currentTaskId = response.task_id || null;
@@ -440,6 +552,7 @@ async function uploadFile(file) {
     const res = await fetch('/api/upload', {method:'POST', body:fd});
     const body = await res.json();
     if (!res.ok) throw new Error(body.detail || 'Upload failed');
+    if (state.dataset !== body.name) clearEvidenceWorkspace();
     state.dataset = body.name;
     localStorage.setItem('aquamind_dataset', body.name);
     renderDataset(body.summary);
@@ -538,7 +651,173 @@ async function checkHealth() {
   }
 }
 
+function renderEvidenceButton() {
+  const button = $('#openEvidenceWorkspace');
+  const count = state.evidenceActivation?.status_counts?.matched;
+  if (button) button.textContent = count == null ? 'Evidence' : `Evidence (${count})`;
+}
+function clearEvidenceWorkspace() {
+  state.evidenceDraft = {};
+  state.evidenceActivation = null;
+  state.rootCauseComparison = null;
+  renderRootCause(null);
+  state.evidenceSuggestedOnly = false;
+  renderEvidenceButton();
+  const dialog = $('#evidenceWorkspace');
+  if (dialog?.open) dialog.close();
+}
+function evidenceTextNode(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = String(text ?? '');
+  if (className) element.className = className;
+  return element;
+}
+function evidenceLabel(name) { return String(name).replaceAll('_', ' '); }
+function renderRootCause(review) {
+  const status = $('#rootCauseStatus'), notice = $('#rootCauseNotice');
+  const results = $('#rootCauseResults'), checks = $('#rootCauseChecks'), policy = $('#rootCausePolicy');
+  results.replaceChildren(); checks.replaceChildren(); policy.textContent = '';
+  status.textContent = review ? evidenceLabel(review.status) : 'Awaiting investigation';
+  if (!review) { notice.textContent = 'Run an investigation to compare diagnostic rule patterns.'; return; }
+  policy.textContent = review.policy_note || '';
+  if (review.status === 'blocked_by_guard') { notice.textContent = 'Diagnostic guard active: fault comparison withheld.'; return; }
+  const counts = `${review.supported_label_count || 0} rule-supported · ${review.viable_label_count || 0} non-contradicted labels`;
+  notice.textContent = `${counts}. ${review.status === 'reconcile_evidence' ? 'Reconcile data before relying on any hypothesis. ' : ''}${review.normalization_caution ? 'Raw decline is not supported by normalized flow. ' : ''}${review.conflicting_fields?.length ? 'Conflicts: ' + review.conflicting_fields.map(evidenceLabel).join(', ') + '. ' : ''}${review.legacy_primary_label ? 'Initial pattern: ' + evidenceLabel(review.legacy_primary_label) + (review.initial_pattern_status ? ' (' + evidenceLabel(review.initial_pattern_status) + ')' : '') + '. ' : ''}Review order is not a probability.`;
+  const renderCase = (item, host) => {
+    const details = document.createElement('details'); details.className = 'root-cause-case';
+    details.append(evidenceTextNode('summary', `${item.case_id} · ${item.title} — ${evidenceLabel(item.status)}`));
+    const format = c => `${evidenceLabel(c.field)}: ${c.observed == null ? 'not supplied' : JSON.stringify(c.observed)} (${c.provenance || 'no source'}) — ${c.status}; rule ${c.operator} ${JSON.stringify(c.expected)}`;
+    (item.groups || []).forEach(group => details.append(evidenceTextNode('p', `${group.status.toUpperCase()} · ${group.alternatives.map(format).join(' OR ')}`, 'normalization-note')));
+    if (item.optional_evidence?.length) details.append(evidenceTextNode('p', 'Optional evidence: ' + item.optional_evidence.map(format).join('; '), 'normalization-note'));
+    details.append(evidenceTextNode('p', `Sources: ${(item.source_ids || []).join(', ')}`, 'normalization-note'));
+    (item.verification_steps || []).forEach(step => details.append(evidenceTextNode('p', step, 'normalization-note')));
+    if (item.inference_note) details.append(evidenceTextNode('p', item.inference_note, 'normalization-note'));
+    host.append(details);
+  };
+  const hypotheses = review.hypotheses || [];
+  const opposed = document.createElement('details');
+  opposed.append(evidenceTextNode('summary', 'Contradicted rule patterns — not excluded physical faults'));
+  let opposedCount = 0;
+  const additional = document.createElement('details');
+  additional.append(evidenceTextNode('summary', 'Additional candidate patterns'));
+  let visibleCount = 0, additionalCount = 0;
+  hypotheses.forEach(h => {
+    const item = document.createElement('details'); item.className = 'root-cause-label';
+    const best = h.cases[0];
+    item.append(evidenceTextNode('summary', `${h.review_rank == null ? '' : 'Review ' + h.review_rank + ' · '}${evidenceLabel(h.label)} — ${evidenceLabel(h.status)}${h.legacy_primary ? ' · initial pattern' : ''}`),
+      evidenceTextNode('p', `${best.met_groups}/${best.required_groups} required groups met · ${best.unresolved_groups} unresolved · ${best.opposing_groups} opposing (best reviewed case)`, 'normalization-note'));
+    h.cases.forEach(c => renderCase(c, item));
+    if (h.status === 'contradicted') { opposed.append(item); opposedCount++; }
+    else if (h.status === 'rule_supported' || visibleCount < 5) { results.append(item); visibleCount++; }
+    else { additional.append(item); additionalCount++; }
+  });
+  if (additionalCount) results.append(additional);
+  if (opposedCount) results.append(opposed);
+  if (review.context_findings?.length) {
+    const context = document.createElement('details'); context.append(evidenceTextNode('summary', 'Operating-condition / normal-pattern context (not fault diagnoses)'));
+    review.context_findings.forEach(c => renderCase(c, context)); results.append(context);
+  }
+  if (review.next_checks?.length) {
+    const checkDetails = document.createElement('details');
+    checkDetails.append(evidenceTextNode('summary', `Evidence to obtain or reconcile (${review.next_checks.length})`));
+    const list = document.createElement('ol');
+    review.next_checks.forEach(c => {
+      const li = evidenceTextNode('li', `${evidenceLabel(c.field)} · ${c.affected_label_count} candidate label(s) · ${c.instruction}${c.operator_input_available ? '' : ' Requires runtime evidence.'}`);
+      list.append(li);
+    });
+    checkDetails.append(list);
+    const btn = evidenceTextNode('button', 'Open evidence workspace', 'tool-button'); btn.type = 'button'; btn.onclick = openEvidenceWorkspace; checkDetails.append(btn);
+    checks.append(checkDetails);
+  }
+}
+function renderEvidenceWorkspace() {
+  $('#evidenceScope').textContent = `${state.plantId} | ${state.dataset || 'No dataset selected'}`;
+  const a = state.evidenceActivation;
+  const summary = $('#activationSummary');
+  const matches = $('#activationMatches');
+  const gaps = $('#activationGaps');
+  summary.replaceChildren(); matches.replaceChildren(); gaps.replaceChildren();
+  if (a) {
+    const c = a.status_counts || {};
+    summary.append(evidenceTextNode('strong', `${a.operational_rule_count} operational rules screened`),
+      evidenceTextNode('p', `${c.matched || 0} matched · ${c.missing_evidence || 0} incomplete · ${c.contradicted || 0} contradicted`),
+      evidenceTextNode('p', `${a.separate_safety_rule_count} safety rules remain separate. Matches are advisory.`));
+    if (a.conflicts?.length) summary.append(evidenceTextNode('p', `Conflicting observations: ${a.conflicts.map(x => evidenceLabel(x.field)).join(', ')}. Reconcile before relying on a hypothesis.`, 'evidence-warning'));
+    if (a.matches?.length) {
+      matches.append(evidenceTextNode('h3', 'Matched rules — verification required'));
+      a.matches.forEach(x => {
+        const item = document.createElement('details');
+        item.append(evidenceTextNode('summary', `${x.case_id} · ${x.title} (${x.outcome_type})`),
+          evidenceTextNode('p', (x.matched_fields || []).map(f => `${evidenceLabel(f)}: ${a.evidence[f]} [${a.provenance[f] || 'unknown source'}]`).join('; ')),
+          evidenceTextNode('p', `Sources: ${(x.source_ids || []).join(', ')}`));
+        matches.append(item);
+      });
+    }
+    if (a.candidates?.length) {
+      gaps.append(evidenceTextNode('h3', `Evidence gaps — showing ${a.candidates.length} of ${a.candidate_count || a.candidates.length} possible investigations, not diagnoses`));
+      a.candidates.forEach(x => {
+        const item = document.createElement('details');
+        item.append(evidenceTextNode('summary', `${x.case_id} · ${x.title}`), evidenceTextNode('p', `Missing: ${(x.missing_groups || []).map(g => g.map(evidenceLabel).join(' OR ')).join('; ')}`), evidenceTextNode('p', `Sources: ${(x.source_ids || []).join(', ')}`));
+        gaps.append(item);
+      });
+    }
+  } else summary.append(evidenceTextNode('p', 'Run an investigation to evaluate current evidence against the library. You can also add independently observed facts first.'));
+  renderOperatorFields();
+}
+function renderOperatorFields() {
+  const area = $('#operatorEvidenceFields'); area.replaceChildren();
+  const query = $('#evidenceSearch').value.trim().toLowerCase();
+  const suggested = new Set([...(state.evidenceActivation?.candidates || []).flatMap(c => (c.questions || []).map(q => q.name)), ...(state.rootCauseComparison?.next_checks || []).filter(c => c.operator_input_available).map(c => c.field)]);
+  const schema = state.evidenceFields || [];
+  const fields = schema.filter(f => (!state.evidenceSuggestedOnly || suggested.has(f.name) || Object.hasOwn(state.evidenceDraft, f.name)) && (!query || `${f.name.replaceAll('_', ' ')} ${f.description} ${f.domain}`.toLowerCase().includes(query)));
+  fields.forEach(f => {
+    const label = document.createElement('label');
+    label.append(evidenceTextNode('strong', evidenceLabel(f.name)), evidenceTextNode('small', f.description));
+    const select = document.createElement('select'); select.setAttribute('aria-label', evidenceLabel(f.name));
+    const options = f.type === 'boolean' ? ['true', 'false'] : (f.allowed_values || []).filter(x => x !== 'unknown');
+    [['', 'Unknown / not supplied'], ...options.map(v => [v, v === 'true' ? 'Observed / yes' : v === 'false' ? 'Confirmed absent / no' : v])].forEach(([value, title]) => { const option = evidenceTextNode('option', title); option.value = value; select.append(option); });
+    select.value = Object.hasOwn(state.evidenceDraft, f.name) ? String(state.evidenceDraft[f.name]) : '';
+    select.onchange = () => {
+      if (select.value === '') delete state.evidenceDraft[f.name];
+      else state.evidenceDraft[f.name] = f.type === 'boolean' ? select.value === 'true' : select.value;
+      updateEvidenceCount();
+    };
+    label.append(select); area.append(label);
+  });
+  if (!fields.length) area.append(evidenceTextNode('p', 'No matching fields. Choose All fields or change your search.'));
+  updateEvidenceCount();
+}
+function updateEvidenceCount() {
+  const count = Object.keys(state.evidenceDraft).length;
+  $('#evidenceCount').textContent = `${count} operator observation(s) selected; not independently verified by AquaMind.`;
+  $('#runWithEvidence').disabled = !state.dataset || !count || $('#sendInvestigation').disabled;
+}
+async function openEvidenceWorkspace() {
+  try {
+    if (!state.evidenceFields) state.evidenceFields = (await api('/api/evidence-schema')).fields || [];
+    $('#evidenceSearch').value = '';
+    state.evidenceSuggestedOnly = Boolean(state.evidenceActivation?.candidates?.length || state.rootCauseComparison?.next_checks?.length);
+    renderEvidenceWorkspace(); $('#evidenceWorkspace').showModal();
+  } catch (e) { toast(e.message); }
+}
+
 function bind() {
+  $('#openEvidenceWorkspace').onclick = openEvidenceWorkspace;
+  $('#closeEvidenceWorkspace').onclick = () => $('#evidenceWorkspace').close();
+  $('#evidenceSearch').oninput = renderOperatorFields;
+  $('#showEvidenceGaps').onclick = () => { state.evidenceSuggestedOnly = true; renderOperatorFields(); };
+  $('#showAllEvidence').onclick = () => { state.evidenceSuggestedOnly = false; renderOperatorFields(); };
+  $('#clearEvidenceDraft').onclick = () => { state.evidenceDraft = {}; renderOperatorFields(); };
+  $('#runWithEvidence').onclick = () => {
+    if (!state.dataset || !Object.keys(state.evidenceDraft).length || $('#sendInvestigation').disabled) return;
+    const context = {...state.evidenceDraft};
+    $('#evidenceWorkspace').close();
+    const input = $('#investigationInput');
+    const message = input.value.trim() || 'Investigate current plant performance using the supplied structured observations.';
+    input.value = '';
+    askAgent(message, context);
+  };
+
   $('#openWorkspace').onclick = () => { const name = $('#nameInput').value.trim(); if (!name) { toast('Enter your name'); return; } state.userName = name; openApp(); };
   $('#nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#openWorkspace').click(); });
   $('#themeToggle').onclick = () => { state.theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = state.theme; localStorage.setItem('aquamind_theme', state.theme); if (state.datasetSummary) renderChart(state.datasetSummary); };
@@ -553,7 +832,7 @@ function bind() {
   $('#closeDrawer').onclick = () => $('#datasetDrawer').classList.remove('open');
   $('#uploadFile').onchange = e => uploadFile(e.target.files[0]);
   $('#attachFile').onchange = e => uploadFile(e.target.files[0]);
-  $('#saveSettings').onclick = () => { state.plantId = $('#plantIdInput').value.trim() || 'RO-TRAIN-01'; localStorage.setItem('aquamind_plant_id', state.plantId); $('#plantCardId').textContent = state.plantId; const name = $('#settingsName').value.trim(); if (name) setUser(name); const ds = $('#datasetSelect').value; if (ds) loadDataset(ds); toast('Workspace settings saved'); };
+  $('#saveSettings').onclick = () => { const nextPlant = $('#plantIdInput').value.trim() || 'RO-TRAIN-01'; if (nextPlant !== state.plantId) clearEvidenceWorkspace(); state.plantId = nextPlant; localStorage.setItem('aquamind_plant_id', state.plantId); $('#plantCardId').textContent = state.plantId; const name = $('#settingsName').value.trim(); if (name) setUser(name); const ds = $('#datasetSelect').value; if (ds) loadDataset(ds); toast('Workspace settings saved'); };
   $('#helpButton').onclick = () => openModal('How to use AquaMindAI-Agent', '<p>Select or upload plant CSV data, describe the operating issue, then review the evidence-grounded hypothesis and verification steps. AquaMind does not authorize physical plant action.</p>');
   $('#plantCardButton').onclick = () => showView('settings');
   $('#userMenuButton').onclick = () => showView('settings');
