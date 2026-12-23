@@ -11,14 +11,15 @@
 [![Python](https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://img.shields.io/badge/Tests-572%2F572-16A34A?style=for-the-badge&logo=pytest&logoColor=white)](./evidence/tests_coverage.txt)
 [![Coverage](https://img.shields.io/badge/Coverage-100%25-22C55E?style=for-the-badge)](./evidence/tests_coverage.txt)
-[![M8ven Score](https://m8ven.ai/badge/mcp/xmohamedtariq-aquamindai-agent-1sd5gh)](https://m8ven.ai/mcp/xmohamedtariq-aquamindai-agent-1sd5gh?s=readme)
+[![M8ven Score](https://m8ven.ai/badge/mcp/xmohamedtariq/aquamindai-agent)](https://m8ven.ai/mcp/xmohamedtariq/aquamindai-agent?s=readme)
 
 **Evidence-Grounded · Gemini-Assisted · MCP-Enabled · Safety-Constrained · Traceable**
 
 [🚀 Launch Production UI](https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/) ·
 [🌊 Open Streamlit Demo](https://aquamindai-agent.onrender.com/) ·
 [📋 Agent Specification](./agent_spec.md) ·
-[🎬 Demo Guide](./DEMO.md)
+[🎬 Demo Guide](./DEMO.md) ·
+[Project Showcase](https://xmohamedtariq.github.io/AquaMindAI-Agent-Showcase/)
 
 </div>
 
@@ -62,6 +63,14 @@ Physical plant-control decisions remain outside the autonomous execution boundar
 The Streamlit application is hosted on **Render**.
 
 Both interfaces use the same AquaMind investigation architecture, safety model, diagnostic knowledge, and agent runtime.
+
+### Run your first investigation
+
+1. Open the Streamlit demo and choose **Demo dataset** under **Data source**.
+2. Select [`scaling_colloidal_fouling.csv`](./data/scaling_colloidal_fouling.csv), a synthetic case with declining permeate flow and increasing pressure drop.
+3. Keep the example prompt and select **Run Investigation**. In **Investigation Summary**, review **Likely Cause** and **Recommended Next Steps**.
+
+See the [scenario manifest](./data/scenario_manifest.json) for the expected pattern and the [demo guide](./DEMO.md) for the complete walkthrough. If AquaMind is relevant to your work, you can star this repository to find it again.
 
 ---
 
@@ -243,6 +252,32 @@ Knowledge resources use `knowledge://` URIs.
 [View official MCP SDK runtime resolution →](./evidence/mcp_runtime_resolution.txt)
 
 [View MCP protocol end-to-end verification →](./evidence/mcp_protocol_end_to_end.txt)
+
+### 🔐 External MCP Trust Verification
+
+AquaMindAI-Agent is listed on the **M8ven Trust Index** as a **Verified Publisher** and **Live Monitored** MCP project.
+
+M8ven's latest verification confirms:
+
+- **2 MCP tools verified** — handlers match their declared behavior,
+- both exposed MCP tools are verified as **read-only**,
+- no findings of **credential exfiltration**,
+- no findings of **sensitive-file access**,
+- no findings of **code obfuscation**,
+- and the repository is recognized as **open source with a declared license and README**.
+
+The two MCP tools explicitly declare all four behavior hints:
+
+```text
+readOnlyHint     = true
+destructiveHint  = false
+idempotentHint   = true
+openWorldHint    = false
+```
+
+This external verification complements AquaMind's internal safety controls, automated test suite, audit logging, permission model, and prompt-injection defenses.
+
+[View AquaMindAI-Agent on the M8ven Trust Index →](https://m8ven.ai/mcp/xmohamedtariq/aquamindai-agent)
 
 ---
 
@@ -536,12 +571,13 @@ Free-tier quotas and rate limits may prevent all workloads from remaining free.
 |---|---:|
 | Automated Tests | **572 / 572 Passed** ✅ |
 | Source Coverage | **100.00%** ✅ |
-| Statements | **2,454** |
+| Statements | **2,456** |
 | Missing Statements | **0** |
 | Hostile Inputs | **3 / 3 Blocked** ✅ |
 | MCP Search | **Verified** ✅ |
 | Official MCP SDK Resolution | **mcp 2.3.0 Verified** ✅ |
 | MCP Protocol End-to-End | **Verified** ✅ |
+| M8ven MCP Trust Verification | **Verified Publisher · Live Monitored · 2 Read-Only Tools Verified** ✅ |
 | Memory After Restart | **Verified** ✅ |
 | Permission Enforcement | **Verified** ✅ |
 | Successful JSONL Trace | **Verified** ✅ |
@@ -717,6 +753,7 @@ AquaMindAI-Agent/
 ├── DEMO.md                   # Demo walkthrough
 ├── requirements.txt
 ├── requirements-web.txt
+├── LICENSE                    # MIT License
 └── README.md
 ```
 
@@ -807,7 +844,7 @@ Verified result:
 
 ```text
 572 passed
-TOTAL 2454 0 100%
+TOTAL 2456 0 100%
 Required test coverage of 100% reached.
 ```
 
@@ -1064,6 +1101,7 @@ Final physical operational decisions remain under qualified human supervision.
 - [🔌 MCP Runtime Resolution](./evidence/mcp_runtime_resolution.txt)
 - [🔗 MCP End-to-End Verification](./evidence/mcp_protocol_end_to_end.txt)
 - [🔌 MCP Implementation](./src/mcp_integration)
+- [🔐 M8ven Trust Verification](https://m8ven.ai/mcp/xmohamedtariq/aquamindai-agent)
 - [🗂️ Persistent Memory](./src/memory)
 - [💻 Source Code](./src)
 - [🧪 Automated Tests](./tests)
