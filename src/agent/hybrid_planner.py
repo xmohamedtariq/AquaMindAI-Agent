@@ -1,4 +1,4 @@
-﻿from collections.abc import Callable
+from collections.abc import Callable
 from typing import Any
 
 from src.agent.planner import AgentAction, PlanDecision, Planner

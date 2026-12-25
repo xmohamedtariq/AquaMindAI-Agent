@@ -1,4 +1,4 @@
-﻿"""ASTM D4516-style Reverse Osmosis performance normalization."""
+"""ASTM D4516-style Reverse Osmosis performance normalization."""
 
 from __future__ import annotations
 
@@ -251,14 +251,35 @@ def normalize_ro_performance(records: list[dict[str, Any]] | None, *, series_lim
             "normalized_permeate_flow_m3_h": _relative_delta_pct(latest["normalized_permeate_flow_m3_h"], ref_flow),
             "normalized_salt_passage_pct": _relative_delta_pct(latest["normalized_salt_passage_pct"], ref_sp),
             "differential_pressure_bar": _relative_delta_pct(latest["differential_pressure_bar"], ref_dp),
+            "observed_differential_pressure_bar": _relative_delta_pct(latest["differential_pressure_bar"], ref_dp),
         }
 
-    return {
+    reference_series = {
+        "normalized_permeate_flow_m3_h": [
+            series[i]["normalized_permeate_flow_m3_h"] for i in ref_indices
+        ],
+        "normalized_salt_passage_pct": [
+            series[i]["normalized_salt_passage_pct"] for i in ref_indices
+        ],
+    }
+    baseline = {
+        "permeate_flow_m3_h": ref_flow,
+        "normalized_permeate_flow_m3_h": ref_flow,
+        "normalized_salt_passage_pct": ref_sp,
+        "differential_pressure_bar": ref_dp,
+        "feed_flow_m3_h": ref_feed_flow,
+        "temperature_c": ref_temp,
+    }
+    payload = {
         "status": status,
+        "method": "filmtec_reference_screening_v1",
+        "record_count": len(parsed),
+        "reference_count": len(ref_indices),
         "reason": "Normalized RO performance calculated." if status == "available" else "Some rows failed normalization validation.",
         "missing_fields": [],
         "valid_record_count": valid_count,
         "units": UNITS,
+        "baseline": baseline,
         "reference_conditions": {
             "permeate_flow_m3_h": ref_flow,
             "feed_flow_m3_h": ref_feed_flow,
@@ -275,6 +296,9 @@ def normalize_ro_performance(records: list[dict[str, Any]] | None, *, series_lim
         "differential_pressure_comparable": dp_comparable,
         "series": series[-series_limit:] if (series_limit is not None and series_limit > 0) else series,
     }
+    if include_reference_series:
+        payload["reference_series"] = reference_series
+    return payload
 
 
 def normalization_summary(result: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -300,6 +324,7 @@ def normalization_context(result: dict[str, Any] | None) -> dict[str, Any]:
     if not isinstance(result, dict) or result.get("status") not in ("available", "partial"):
         return {
             "comparison": "unavailable",
+            "message": "Normalized RO performance is unavailable; verify sensor data quality.",
             "verification_required": True,
             "physical_action_authorized": False,
         }

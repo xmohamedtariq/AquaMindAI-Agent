@@ -1,4 +1,4 @@
-﻿"""Human-in-the-loop CMMS Work Order draft and ROI estimator."""
+"""Human-in-the-loop CMMS Work Order draft and ROI estimator."""
 
 from __future__ import annotations
 

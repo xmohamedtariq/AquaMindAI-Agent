@@ -1,4 +1,4 @@
-﻿import json
+import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -362,3 +362,72 @@ class GeminiReasoner:
         )
         parsed = SafetyClassificationOutput.model_validate(parsed_payload)
         return parsed.model_dump()
+
+    def choose_action(
+        self,
+        *,
+        state: AgentState,
+        eligible_actions: list[str],
+    ) -> ReasonerResult:
+        """Select one action from eligible_actions using strict enum schema and privacy-safe state."""
+        allowed_set = {
+            "search_operational_knowledge",
+            "search_incident_memory",
+        }
+        cleaned = [str(a).strip() for a in eligible_actions if str(a).strip()]
+        if not cleaned or any(a not in allowed_set for a in cleaned):
+            raise ValueError(f"Ineligible action candidate set: {eligible_actions!r}")
+
+        system_prompt = (
+            "You are the bounded action selector for AquaMindAI-Agent. "
+            "Choose exactly one action from eligible_actions based solely "
+            "on the summarized workflow state. Never invent actions or "
+            "authorize physical plant control."
+        )
+        schema = {
+            "type": "object",
+            "properties": {
+                "selected_action": {
+                    "type": "string",
+                    "enum": cleaned,
+                }
+            },
+            "required": ["selected_action"],
+        }
+        summary = {
+            k: v
+            for k, v in self._state_summary(state).items()
+            if k not in {"last_error", "user_request"}
+        }
+        user_payload = {
+            "eligible_actions": cleaned,
+            "state_summary": summary,
+        }
+        response = self.client.models.generate_content(
+            model=self.model,
+            contents=json.dumps(
+                user_payload,
+                separators=(",", ":"),
+                ensure_ascii=False,
+            ),
+            config=self._response_config(
+                system_prompt,
+                self.max_output_tokens,
+                schema=schema,
+            ),
+        )
+        usage = self._provider_usage(response, self.model)
+        raw_text = self._read_attr(response, "text")
+        selected = None
+        if isinstance(raw_text, str) and raw_text.strip():
+            try:
+                parsed = json.loads(raw_text)
+                if isinstance(parsed, dict) and isinstance(parsed.get("selected_action"), str):
+                    selected = parsed["selected_action"].strip()
+            except json.JSONDecodeError:
+                selected = None
+        return ReasonerResult(
+            decision_summary="Adaptive action selection completed.",
+            usage=usage,
+            selected_action=selected,
+        )
