@@ -5,6 +5,7 @@ from src.tools.work_order import (
     estimate_roi_from_normalization,
 )
 from src.tools.sensor_health import screen_sensor_health
+from src.tools.telemetry_stream import simulate_telemetry_batch
 
 import hashlib
 import html
@@ -1198,3 +1199,11 @@ def demo_scenario() -> dict[str, Any]:
         "prompt": "Investigate the RO performance decline, identify the most defensible source-grounded hypothesis, explain the evidence, and recommend safe verification steps.",
         "title": "Membrane performance degradation",
     }
+
+
+@app.get("/api/stream/simulate")
+def stream_simulate(scenario: str = "normal", steps: int = 12, start_index: int = 0) -> dict[str, Any]:
+    try:
+        return simulate_telemetry_batch(scenario=scenario, steps=steps, start_index=start_index)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

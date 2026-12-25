@@ -497,6 +497,18 @@ def apply_source_grounding(
                     updated["conclusion"] = f'{updated.get("conclusion", "")} {context["message"]}'.strip()
             break
 
+    for observation in reversed(state.observations):
+        if observation.get("source") == "validate_sensor_data":
+            content = observation.get("content")
+            sensor_health = content.get("sensor_health") if isinstance(content, dict) else None
+            if isinstance(sensor_health, dict) and sensor_health.get("healthy") is False:
+                updated["sensor_health"] = sensor_health
+                updated["conclusion"] = (
+                    f'{updated.get("conclusion", "")} '
+                    "Sensor plausibility issue detected; verify instrumentation before inferring membrane fouling or scheduling CIP."
+                ).strip()
+            break
+
     updated["root_cause_comparison"] = build_root_cause_comparison(
         engine, updated["source_grounding"]["evidence_activation"], updated,
         operator_fields=(item["name"] for item in operator_evidence_schema(vocabulary_path)),

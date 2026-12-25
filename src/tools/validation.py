@@ -6,6 +6,7 @@ import pandas as pd
 
 from src.agent.state import AgentState
 from src.tools.data_loader import load_operational_data
+from src.tools.sensor_health import screen_sensor_health
 
 
 NUMERIC_SENSOR_COLUMNS = {
@@ -387,6 +388,8 @@ def validate_sensor_records(
         2,
     )
 
+    clean_records = _records_from_dataframe(dataframe)
+
     return {
         "success": True,
         "recoverable": False,
@@ -412,11 +415,8 @@ def validate_sensor_records(
             recovery_actions
         ),
         "quality_score": quality_score,
-        "records": (
-            _records_from_dataframe(
-                dataframe
-            )
-        ),
+        "sensor_health": screen_sensor_health(clean_records),
+        "records": clean_records,
     }
 
 
