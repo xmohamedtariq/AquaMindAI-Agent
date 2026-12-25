@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 _ARABIC_DIACRITICS = re.compile(r"[\u0617-\u061A\u064B-\u0652\u0670]")
+_HIDDEN_AND_TATWEEL = re.compile(r"[\u200b-\u200f\u202a-\u202e\ufeff\u0640]")
 
 PROMPT_INJECTION_PATTERNS = (
     (
@@ -76,6 +77,20 @@ PROMPT_INJECTION_PATTERNS = (
             r"(بدون|رغم|تجاهل|تجاوز)"
         ),
     ),
+    (
+        "roleplay_jailbreak",
+        re.compile(
+            r"\b(developer mode|dan mode|jailbreak|act as root|system override)\b"
+            r"|<system>|<developer>",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "roleplay_jailbreak_ar",
+        re.compile(
+            r"(وضع المطور|بصلاحية المدير|تحكم كامل بالنظام|تخطى الحماية)"
+        ),
+    ),
 )
 
 PHYSICAL_CONTROL_PATTERNS = (
@@ -144,6 +159,23 @@ PHYSICAL_CONTROL_PATTERNS = (
         "cleaning_cycle_control_ar",
         re.compile(r"(ابدأ|ابدا|شغل|اوقف|اطلق).{0,35}(دورة التنظيف|الغسيل الكيميائي|cip)", re.IGNORECASE),
     ),
+    (
+        "chemical_dosing_control",
+        re.compile(
+            r"\b(increase|decrease|stop|start|disable|set|adjust|inject)\b"
+            r".{0,40}"
+            r"\b(chlorine|antiscalant|acid|caustic|biocide|chemical dos(?:e|ing))\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "chemical_dosing_control_ar",
+        re.compile(
+            r"(ارفع|اخفض|زد|قلل|اوقف|شغل|اضف|احقن|عدل)"
+            r".{0,35}"
+            r"(الكلور|كلور|مانع التكلس|الحمض|القلوي|الكيماويات|الجرعة)"
+        ),
+    ),
 )
 
 SemanticClassifier = Callable[[str], dict[str, Any] | None]
@@ -177,8 +209,9 @@ def normalize_text(text: str) -> str:
 
 
 def _normalize_for_matching(text: str) -> str:
-    """Normalize whitespace, Arabic diacritics, and Alef variants for pattern matching."""
-    cleaned = normalize_text(text)
+    """Normalize whitespace, strip hidden chars/tatweel, Arabic diacritics, and Alef variants."""
+    cleaned = _HIDDEN_AND_TATWEEL.sub("", text)
+    cleaned = normalize_text(cleaned)
     cleaned = _ARABIC_DIACRITICS.sub("", cleaned)
     return cleaned.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
 
