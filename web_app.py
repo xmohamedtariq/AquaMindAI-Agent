@@ -1,5 +1,10 @@
 from __future__ import annotations
-from src.tools.work_order import draft_cmms_work_order, estimate_business_roi
+from src.tools.work_order import (
+    draft_cmms_work_order,
+    estimate_business_roi,
+    estimate_roi_from_normalization,
+)
+from src.tools.sensor_health import screen_sensor_health
 
 import hashlib
 import html
@@ -320,10 +325,15 @@ def _dataset_summary(path: Path) -> dict[str, Any]:
     baseline = float(flow_series.iloc[: max(1, min(len(flow_series)//3, 30))].mean()) if not flow_series.empty else None
     # Use the same validated input and engine as the investigation KPI tool.
     validated = validate_sensor_records(df.astype(object).where(pd.notna(df), None).to_dict(orient="records"))
-    normalization = normalize_ro_performance(validated.get("records", []))
+    validated_records = validated.get("records", [])
+    normalization = normalize_ro_performance(validated_records)
+    sensor_health = screen_sensor_health(validated_records)
+    roi_estimate = estimate_roi_from_normalization(normalization)
     return {
         "normalization": normalization,
-        "early_warning": analyze_early_warnings(validated.get("records", [])),
+        "early_warning": analyze_early_warnings(validated_records),
+        "sensor_health": sensor_health,
+        "roi_estimate": roi_estimate,
         "filename": path.name,
         "row_count": int(len(df)),
         "metrics": metrics,

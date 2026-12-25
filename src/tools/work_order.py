@@ -94,6 +94,70 @@ def estimate_business_roi(
     }
 
 
+def estimate_roi_from_normalization(
+    normalization: dict[str, Any] | None,
+    *,
+    plant_capacity_m3_day: float = 5000.0,
+) -> dict[str, Any]:
+    """Attach normalization-driven operational risk signals to the 7-pillar ROI estimate."""
+    base = estimate_business_roi(plant_capacity_m3_day=plant_capacity_m3_day)
+
+    deltas: dict[str, Any] = {}
+    if isinstance(normalization, dict) and isinstance(normalization.get("delta_pct"), dict):
+        deltas = normalization["delta_pct"]
+
+    raw_delta = deltas.get("permeate_flow_m3_h")
+    norm_delta = deltas.get("normalized_permeate_flow_m3_h")
+
+    raw_val = float(raw_delta) if isinstance(raw_delta, (int, float)) and not isinstance(raw_delta, bool) else None
+    norm_val = float(norm_delta) if isinstance(norm_delta, (int, float)) and not isinstance(norm_delta, bool) else None
+
+    wrong_cip_risk_detected = bool(
+        raw_val is not None
+        and norm_val is not None
+        and raw_val <= -5.0
+        and abs(norm_val) <= 3.0
+    )
+    real_decline_detected = bool(norm_val is not None and norm_val <= -5.0)
+
+    if wrong_cip_risk_detected:
+        signal = "wrong_cip_risk_detected"
+        signal_message = (
+            "Raw permeate flow declined >= 5% while normalized flow stayed within ±3%. "
+            "Verify operating conditions before scheduling CIP to avoid unnecessary cleaning cost."
+        )
+    elif real_decline_detected:
+        signal = "real_decline_detected"
+        signal_message = (
+            "Normalized permeate flow declined >= 5%. "
+            "Perform engineering and sensor-health verification to isolate true fouling or scaling."
+        )
+    elif raw_val is None or norm_val is None:
+        signal = "unavailable"
+        signal_message = (
+            "Normalization deltas unavailable; base 7-pillar ROI figures remain illustrative only."
+        )
+    else:
+        signal = "stable_or_inconclusive"
+        signal_message = (
+            "No strong wrong-CIP or normalized-decline trigger detected in the current window."
+        )
+
+    return {
+        **base,
+        "wrong_cip_risk_detected": wrong_cip_risk_detected,
+        "real_decline_detected": real_decline_detected,
+        "signal": signal,
+        "signal_message": signal_message,
+        "note": (
+            "Illustrative engineering estimates based on the ro_7_pillar_loss_reduction_v1 model "
+            "until validated against real plant electricity tariffs, chemical costs, membrane quotes, "
+            "and historical downtime records."
+        ),
+        "physical_action_authorized": False,
+    }
+
+
 def draft_cmms_work_order(
     *,
     asset_id: str,
