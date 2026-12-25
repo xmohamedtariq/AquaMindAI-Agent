@@ -72,7 +72,8 @@ def test_hybrid_planner_agentic_mode_rejects_disallowed_action():
 
 def test_work_order_draft_and_roi_estimation():
     roi = estimate_business_roi()
-    assert roi["annual_savings_usd"] == 18600.0
+    assert roi["annual_savings_usd"] == 51255.45
+    assert len(roi["breakdown_usd"]) == 7
     assert roi["annual_savings_aed"] > 68000.0
 
     wo = draft_cmms_work_order(

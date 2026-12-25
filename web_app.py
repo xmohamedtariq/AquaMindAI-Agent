@@ -1,4 +1,5 @@
 from __future__ import annotations
+from src.tools.work_order import draft_cmms_work_order, estimate_business_roi
 
 import hashlib
 import html
@@ -488,6 +489,100 @@ def save_incident(payload: SaveRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="No investigation state available")
     saved = runtime.save_incident(state, approved=True)
     return _jsonable(saved)
+
+
+
+
+class RoiEstimateRequest(BaseModel):
+    plant_capacity_m3_day: float = 5000.0
+    annual_operating_days: int = 330
+    excess_sec_kwh_per_m3: float = 0.08
+    electricity_rate_usd_per_kwh: float = 0.08
+    avoided_wrong_cip_cycles_per_year: int = 2
+    cost_per_cip_usd: float = 4500.0
+    cip_waste_disposal_usd_per_cycle: float = 950.0
+    avoided_downtime_hours_per_year: float = 12.0
+    downtime_cost_per_hour_usd: float = 800.0
+    membrane_element_count: int = 240
+    cost_per_membrane_element_usd: float = 1500.0
+    baseline_membrane_life_years: float = 5.0
+    extended_membrane_life_months: float = 6.0
+    saved_engineering_hours_per_year: float = 120.0
+    engineering_hourly_rate_usd: float = 45.0
+    excess_chemical_cost_usd_per_m3: float = 0.005
+
+
+class WorkOrderDraftRequest(RoiEstimateRequest):
+    asset_id: str = "RO-TRAIN-01"
+    hypothesis_label: str = "unclassified_performance_deviation"
+    severity: str = "medium"
+    verification_steps: list[str] = Field(default_factory=list)
+    recommended_cip_family: str = "verify_before_cip"
+    owner_role: str = "RO Process Engineer"
+
+
+@app.get("/api/roi-estimate")
+def roi_estimate_get(
+    plant_capacity_m3_day: float = 5000.0,
+    annual_operating_days: int = 330,
+    excess_sec_kwh_per_m3: float = 0.08,
+    electricity_rate_usd_per_kwh: float = 0.08,
+    avoided_wrong_cip_cycles_per_year: int = 2,
+    cost_per_cip_usd: float = 4500.0,
+    cip_waste_disposal_usd_per_cycle: float = 950.0,
+    avoided_downtime_hours_per_year: float = 12.0,
+    downtime_cost_per_hour_usd: float = 800.0,
+    membrane_element_count: int = 240,
+    cost_per_membrane_element_usd: float = 1500.0,
+    baseline_membrane_life_years: float = 5.0,
+    extended_membrane_life_months: float = 6.0,
+    saved_engineering_hours_per_year: float = 120.0,
+    engineering_hourly_rate_usd: float = 45.0,
+    excess_chemical_cost_usd_per_m3: float = 0.005,
+) -> dict[str, Any]:
+    return estimate_business_roi(
+        plant_capacity_m3_day=plant_capacity_m3_day,
+        annual_operating_days=annual_operating_days,
+        excess_sec_kwh_per_m3=excess_sec_kwh_per_m3,
+        electricity_rate_usd_per_kwh=electricity_rate_usd_per_kwh,
+        avoided_wrong_cip_cycles_per_year=avoided_wrong_cip_cycles_per_year,
+        cost_per_cip_usd=cost_per_cip_usd,
+        cip_waste_disposal_usd_per_cycle=cip_waste_disposal_usd_per_cycle,
+        avoided_downtime_hours_per_year=avoided_downtime_hours_per_year,
+        downtime_cost_per_hour_usd=downtime_cost_per_hour_usd,
+        membrane_element_count=membrane_element_count,
+        cost_per_membrane_element_usd=cost_per_membrane_element_usd,
+        baseline_membrane_life_years=baseline_membrane_life_years,
+        extended_membrane_life_months=extended_membrane_life_months,
+        saved_engineering_hours_per_year=saved_engineering_hours_per_year,
+        engineering_hourly_rate_usd=engineering_hourly_rate_usd,
+        excess_chemical_cost_usd_per_m3=excess_chemical_cost_usd_per_m3,
+    )
+
+
+@app.post("/api/roi-estimate")
+def roi_estimate_post(payload: RoiEstimateRequest) -> dict[str, Any]:
+    return estimate_business_roi(**payload.model_dump())
+
+
+@app.post("/api/work-order/draft")
+def work_order_draft(payload: WorkOrderDraftRequest) -> dict[str, Any]:
+    roi_kwargs = {k: v for k, v in payload.model_dump().items() if k in estimate_business_roi.__kwdefaults__}
+    roi = estimate_business_roi(**roi_kwargs)
+    steps = payload.verification_steps or [
+        "Verify normalized permeate flow and salt passage against reference window.",
+        "Confirm feed/permeate sensor calibration and differential pressure comparability.",
+        "Obtain RO Process Engineer sign-off before scheduling any CIP cycle.",
+    ]
+    return draft_cmms_work_order(
+        asset_id=payload.asset_id,
+        hypothesis_label=payload.hypothesis_label,
+        severity=payload.severity,
+        verification_steps=steps,
+        recommended_cip_family=payload.recommended_cip_family,
+        owner_role=payload.owner_role,
+        roi_estimate=roi,
+    )
 
 
 @app.get("/api/traces")

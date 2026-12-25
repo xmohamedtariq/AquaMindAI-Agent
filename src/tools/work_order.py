@@ -1,4 +1,4 @@
-"""Human-in-the-loop CMMS Work Order draft and ROI estimator."""
+"""Human-in-the-loop CMMS Work Order draft and 7-pillar RO operational loss / ROI estimator."""
 
 from __future__ import annotations
 
@@ -12,32 +12,85 @@ USD_TO_AED = 3.6725
 def estimate_business_roi(
     *,
     plant_capacity_m3_day: float = 5000.0,
+    annual_operating_days: int = 330,
+    excess_sec_kwh_per_m3: float = 0.08,
+    electricity_rate_usd_per_kwh: float = 0.08,
     avoided_wrong_cip_cycles_per_year: int = 2,
     cost_per_cip_usd: float = 4500.0,
+    cip_waste_disposal_usd_per_cycle: float = 950.0,
     avoided_downtime_hours_per_year: float = 12.0,
     downtime_cost_per_hour_usd: float = 800.0,
+    membrane_element_count: int = 240,
+    cost_per_membrane_element_usd: float = 1500.0,
+    baseline_membrane_life_years: float = 5.0,
+    extended_membrane_life_months: float = 6.0,
+    saved_engineering_hours_per_year: float = 120.0,
+    engineering_hourly_rate_usd: float = 45.0,
+    excess_chemical_cost_usd_per_m3: float = 0.005,
     agent_annual_cost_usd: float = 60.0,
 ) -> dict[str, Any]:
-    """Estimate transparent annual ROI for an RO desalination facility."""
-    cip_savings_usd = avoided_wrong_cip_cycles_per_year * cost_per_cip_usd
-    downtime_savings_usd = avoided_downtime_hours_per_year * downtime_cost_per_hour_usd
-    gross_savings_usd = cip_savings_usd + downtime_savings_usd
-    net_savings_usd = gross_savings_usd - agent_annual_cost_usd
+    """Estimate transparent annual operational loss reduction across all 7 RO OPEX loss pillars."""
+    annual_production_m3 = max(0.0, plant_capacity_m3_day) * max(0, annual_operating_days)
+
+    avoided_energy_penalty_usd = max(0.0, excess_sec_kwh_per_m3) * annual_production_m3 * max(0.0, electricity_rate_usd_per_kwh)
+    avoided_wrong_cip_usd = max(0, avoided_wrong_cip_cycles_per_year) * max(0.0, cost_per_cip_usd)
+    avoided_cip_waste_disposal_usd = max(0, avoided_wrong_cip_cycles_per_year) * max(0.0, cip_waste_disposal_usd_per_cycle)
+    avoided_downtime_usd = max(0.0, avoided_downtime_hours_per_year) * max(0.0, downtime_cost_per_hour_usd)
+
+    total_membrane_set_usd = max(0, membrane_element_count) * max(0.0, cost_per_membrane_element_usd)
+    base_years = max(0.5, baseline_membrane_life_years)
+    new_years = base_years + (max(0.0, extended_membrane_life_months) / 12.0)
+    deferred_membrane_replacement_usd = (total_membrane_set_usd / base_years) - (total_membrane_set_usd / new_years)
+
+    saved_engineering_hours_usd = max(0.0, saved_engineering_hours_per_year) * max(0.0, engineering_hourly_rate_usd)
+    avoided_chemical_overdosing_usd = max(0.0, excess_chemical_cost_usd_per_m3) * annual_production_m3
+
+    pillars = {
+        "avoided_energy_penalty_usd": round(avoided_energy_penalty_usd, 2),
+        "avoided_wrong_cip_usd": round(avoided_wrong_cip_usd, 2),
+        "avoided_cip_waste_disposal_usd": round(avoided_cip_waste_disposal_usd, 2),
+        "avoided_downtime_usd": round(avoided_downtime_usd, 2),
+        "deferred_membrane_replacement_usd": round(deferred_membrane_replacement_usd, 2),
+        "saved_engineering_hours_usd": round(saved_engineering_hours_usd, 2),
+        "avoided_chemical_overdosing_usd": round(avoided_chemical_overdosing_usd, 2),
+    }
+    gross_savings_usd = sum(pillars.values())
+    net_savings_usd = gross_savings_usd - max(0.0, agent_annual_cost_usd)
 
     return {
+        "model": "ro_7_pillar_loss_reduction_v1",
         "assumptions": {
             "plant_capacity_m3_day": plant_capacity_m3_day,
+            "annual_operating_days": annual_operating_days,
+            "annual_production_m3": round(annual_production_m3, 2),
+            "excess_sec_kwh_per_m3": excess_sec_kwh_per_m3,
+            "electricity_rate_usd_per_kwh": electricity_rate_usd_per_kwh,
             "avoided_wrong_cip_cycles_per_year": avoided_wrong_cip_cycles_per_year,
             "cost_per_cip_usd": cost_per_cip_usd,
+            "cip_waste_disposal_usd_per_cycle": cip_waste_disposal_usd_per_cycle,
             "avoided_downtime_hours_per_year": avoided_downtime_hours_per_year,
             "downtime_cost_per_hour_usd": downtime_cost_per_hour_usd,
+            "membrane_element_count": membrane_element_count,
+            "cost_per_membrane_element_usd": cost_per_membrane_element_usd,
+            "baseline_membrane_life_years": baseline_membrane_life_years,
+            "extended_membrane_life_months": extended_membrane_life_months,
+            "saved_engineering_hours_per_year": saved_engineering_hours_per_year,
+            "engineering_hourly_rate_usd": engineering_hourly_rate_usd,
+            "excess_chemical_cost_usd_per_m3": excess_chemical_cost_usd_per_m3,
+            "agent_annual_cost_usd": agent_annual_cost_usd,
             "usd_to_aed_rate": USD_TO_AED,
-            "note": "Illustrative engineering estimate; validate against plant-specific tariffs and CIP logs.",
+            "note": (
+                "Illustrative engineering estimate grounded in published RO OPEX ranges. "
+                "Validate against plant-specific electricity tariffs, membrane quotes, chemical logs, and downtime history."
+            ),
         },
+        "breakdown_usd": pillars,
+        "breakdown_aed": {k.replace("_usd", "_aed"): round(v * USD_TO_AED, 2) for k, v in pillars.items()},
         "annual_savings_usd": round(gross_savings_usd, 2),
         "annual_savings_aed": round(gross_savings_usd * USD_TO_AED, 2),
         "net_savings_usd": round(net_savings_usd, 2),
         "net_savings_aed": round(net_savings_usd * USD_TO_AED, 2),
+        "savings_per_m3_usd": round(gross_savings_usd / annual_production_m3, 4) if annual_production_m3 > 0 else 0.0,
     }
 
 
