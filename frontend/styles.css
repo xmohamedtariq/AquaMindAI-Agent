@@ -169,3 +169,15 @@ html[data-theme="dark"] .verification-pill{background:linear-gradient(180deg,#46
 
 /* The intelligence panels add rows; let their content determine height and scroll the results pane. */
 .results-body{grid-template-rows:none;grid-auto-rows:max-content;align-content:start;overflow:auto}.results-body>.middle-grid{height:242px}.results-body>.bottom-grid{min-height:195px}@media(max-width:1450px){.results-body>.middle-grid{height:224px}}
+
+/* ISO-grade Lab Report Export bar */
+.results-panel{grid-template-rows:48px auto 1fr}
+.lab-report-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;background:#F6F7F4;border-bottom:1px solid #CFD8DA;font-size:11px}
+.lab-report-label{font-weight:700;color:#072D3A;letter-spacing:.03em;text-transform:uppercase;margin-right:auto;font-size:10.5px}
+.lab-report-bar select{height:28px;border:1px solid #B7C6CA;border-radius:2px;background:#FFFFFF;color:#072D3A;padding:0 8px;font-size:11px}
+.lab-report-btn{height:28px;border:1px solid #072D3A;border-radius:2px;background:#FFFFFF;color:#072D3A;padding:0 10px;font-size:11px;font-weight:600;cursor:pointer}
+.lab-report-btn:hover{background:#E8F2F5}
+.lab-report-btn-primary{background:#072D3A;color:#FFFFFF;border-color:#072D3A;border-bottom:2px solid #1FA88A}
+.lab-report-btn-primary:hover{background:#0B3E50}
+html[data-theme="dark"] .lab-report-bar{background:#0b2029;border-bottom-color:#1c3d4a}
+html[data-theme="dark"] .lab-report-label{color:#d8eef4}

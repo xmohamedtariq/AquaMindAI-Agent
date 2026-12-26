@@ -20,11 +20,19 @@ from typing import Any, Iterable
 
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.agent.runtime import AquaMindRuntime, RuntimeConfig
+from src.tools.abstention_certificate import issue_abstention_certificate, should_abstain
+from src.tools.audit_chain import build_audit_entry, verify_audit_chain
+from src.tools.carbon_esg import estimate_carbon_esg
+from src.tools.forecasting import forecast_plant_operations
+from src.tools.lab_report import render_lab_report_html, try_render_lab_report_pdf_bytes
+from src.tools.marine_intake_guard import assess_marine_intake_risk
+from src.tools.soft_sensors import estimate_soft_sensors
+from src.tools.what_if import run_what_if_scenario
 from src.tools.normalization import normalize_ro_performance
 from src.tools.early_warning import analyze_early_warnings
 from src.knowledge.activation import operator_evidence_schema, validate_operator_evidence
@@ -1207,3 +1215,210 @@ def stream_simulate(scenario: str = "normal", steps: int = 12, start_index: int 
         return simulate_telemetry_batch(scenario=scenario, steps=steps, start_index=start_index)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+def _resolve_report_dataset_summary(dataset: str | None) -> dict[str, Any]:
+    if dataset and str(dataset).strip():
+        return _dataset_summary(_resolve_dataset(str(dataset).strip()))
+    files = _demo_csv_files()
+    if not files:
+        return {}
+    preferred = ("normalization_cooling_only_synthetic.csv", "scaling_colloidal_fouling.csv")
+    by_name = {p.name: p for p in files}
+    for name in preferred:
+        if name in by_name:
+            return _dataset_summary(by_name[name])
+    return _dataset_summary(files[0])
+
+
+def _normalize_report_params(lang: str, currency: str) -> tuple[str, str]:
+    safe_lang = str(lang or "en").strip().lower()
+    if safe_lang not in {"en", "ar"}:
+        safe_lang = "en"
+    safe_currency = str(currency or "USD").strip().upper()
+    if safe_currency not in {"USD", "AED"}:
+        safe_currency = "USD"
+    return safe_lang, safe_currency
+
+
+def _build_rendered_lab_report(dataset: str | None, lang: str, currency: str) -> tuple[str, str, str]:
+    safe_lang, safe_currency = _normalize_report_params(lang, currency)
+    summary = _resolve_report_dataset_summary(dataset)
+    norm_series = (summary.get("normalization") or {}).get("series") or []
+    records = norm_series if isinstance(norm_series, list) else []
+
+    forecast = forecast_plant_operations(records=records, horizon_days=30, capacity_m3_day=5000.0)
+    carbon_esg = estimate_carbon_esg(annual_production_m3=1_650_000.0, grid_profile="uae_dewa_illustrative")
+    what_if = run_what_if_scenario(scenario="delay_cip_14d", capacity_m3_day=5000.0)
+    soft_sensors = estimate_soft_sensors(records[-1]) if records else None
+    marine_intake = assess_marine_intake_risk(turbidity_ntu=2.0, chlorophyll_ug_l=1.5, shutdown_hours=0.0)
+
+    abstain_check = should_abstain(sensor_health=summary.get("sensor_health"), safety_blocked=False)
+    abstention = (
+        issue_abstention_certificate(
+            reason_code=",".join(abstain_check.get("reason_codes") or ["human_review_required"]),
+            trigger_summary="Automated sensor-health or safety gate triggered human review.",
+            sensor_health=summary.get("sensor_health"),
+        )
+        if abstain_check.get("abstain")
+        else None
+    )
+
+    audit_entry = build_audit_entry(
+        event_type="lab_report_export",
+        payload={
+            "dataset": summary.get("filename") or "simulated_ro_telemetry.csv",
+            "lang": safe_lang,
+            "currency": safe_currency,
+            "sensor_healthy": (summary.get("sensor_health") or {}).get("healthy"),
+            "abstained": bool(abstention),
+        },
+    )
+
+    rendered = render_lab_report_html(
+        dataset_summary=summary,
+        lang=safe_lang,
+        currency=safe_currency,
+        audit_hash=audit_entry["entry_hash"],
+        forecast=forecast,
+        carbon_esg=carbon_esg,
+        what_if=what_if,
+        soft_sensors=soft_sensors,
+        marine_intake=marine_intake,
+        abstention=abstention,
+    )
+    return rendered, safe_lang, safe_currency
+
+
+@app.get("/api/report/html")
+def report_html(
+    dataset: str | None = None,
+    lang: str = "en",
+    currency: str = "USD",
+) -> HTMLResponse:
+    rendered, _, _ = _build_rendered_lab_report(dataset, lang, currency)
+    return HTMLResponse(content=rendered, media_type="text/html; charset=utf-8")
+
+
+@app.get("/api/report/pdf")
+def report_pdf(
+    dataset: str | None = None,
+    lang: str = "en",
+    currency: str = "USD",
+) -> Response:
+    rendered, safe_lang, safe_currency = _build_rendered_lab_report(dataset, lang, currency)
+    pdf_bytes, mode = try_render_lab_report_pdf_bytes(rendered)
+    if pdf_bytes is not None:
+        filename = f"aquamind-lab-report-{safe_lang}-{safe_currency}.pdf"
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "X-AquaMind-Render-Mode": mode,
+            },
+        )
+    return HTMLResponse(
+        content=rendered,
+        status_code=200,
+        media_type="text/html; charset=utf-8",
+        headers={"X-AquaMind-Render-Mode": "html_print_fallback"},
+    )
+
+
+class SoftSensorsRequest(BaseModel):
+    record: dict[str, Any] = Field(default_factory=dict)
+    baseline: dict[str, Any] | None = None
+
+
+class AuditChainVerifyRequest(BaseModel):
+    chain: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class AbstentionCheckRequest(BaseModel):
+    sensor_health: dict[str, Any] | None = None
+    safety_blocked: bool = False
+    confidence_score: float | None = None
+    min_confidence: float = 0.65
+
+
+@app.get("/api/forecast")
+def api_forecast(
+    horizon_days: int = 30,
+    capacity_m3_day: float = 5000.0,
+) -> dict[str, Any]:
+    return forecast_plant_operations(
+        records=None,
+        horizon_days=horizon_days,
+        capacity_m3_day=capacity_m3_day,
+    )
+
+
+@app.get("/api/carbon-esg")
+def api_carbon_esg(
+    grid_profile: str = "uae_dewa_illustrative",
+    annual_production_m3: float = 1_650_000.0,
+) -> dict[str, Any]:
+    return estimate_carbon_esg(
+        annual_production_m3=annual_production_m3,
+        grid_profile=grid_profile,
+    )
+
+
+@app.get("/api/what-if")
+def api_what_if(
+    scenario: str = "delay_cip_14d",
+    capacity_m3_day: float = 5000.0,
+) -> dict[str, Any]:
+    return run_what_if_scenario(
+        scenario=scenario,
+        capacity_m3_day=capacity_m3_day,
+    )
+
+
+@app.post("/api/soft-sensors")
+def api_soft_sensors(payload: SoftSensorsRequest) -> dict[str, Any]:
+    return estimate_soft_sensors(record=payload.record, baseline=payload.baseline)
+
+
+@app.get("/api/marine-intake")
+def api_marine_intake(
+    turbidity_ntu: float = 2.0,
+    chlorophyll_ug_l: float = 1.5,
+    shutdown_hours: float = 0.0,
+    oil_sheen_detected: bool = False,
+    temp_c: float = 30.0,
+    dissolved_oxygen_mg_l: float | None = None,
+) -> dict[str, Any]:
+    return assess_marine_intake_risk(
+        turbidity_ntu=turbidity_ntu,
+        chlorophyll_ug_l=chlorophyll_ug_l,
+        oil_sheen_detected=oil_sheen_detected,
+        temp_c=temp_c,
+        shutdown_hours=shutdown_hours,
+        dissolved_oxygen_mg_l=dissolved_oxygen_mg_l,
+    )
+
+
+@app.post("/api/audit-chain/verify")
+def api_audit_chain_verify(payload: AuditChainVerifyRequest) -> dict[str, Any]:
+    return verify_audit_chain(payload.chain)
+
+
+@app.post("/api/abstention/check")
+def api_abstention_check(payload: AbstentionCheckRequest) -> dict[str, Any]:
+    result = should_abstain(
+        sensor_health=payload.sensor_health,
+        safety_blocked=payload.safety_blocked,
+        confidence_score=payload.confidence_score,
+        min_confidence=payload.min_confidence,
+    )
+    if result["abstain"]:
+        result["certificate"] = issue_abstention_certificate(
+            reason_code=",".join(result["reason_codes"]) or "human_review_required",
+            trigger_summary="Abstention check triggered human review requirement.",
+            sensor_health=payload.sensor_health,
+            safety_flag="safety_policy_blocked" if payload.safety_blocked else None,
+            confidence_score=payload.confidence_score,
+        )
+    return result

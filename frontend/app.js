@@ -847,6 +847,28 @@ function bind() {
   $('#knowledgeAskButton').onclick = () => { const q = $('#knowledgeAskInput').value.trim(); if (!q) return; showView('investigations'); $('#knowledgeAskInput').value = ''; askAgent(q); };
   $('#knowledgeAskInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#knowledgeAskButton').click(); });
   $('#closeModal').onclick = closeModal;
+  const buildReportUrl = endpoint => {
+    const lang = ($('#reportLangSelect') && $('#reportLangSelect').value) || 'en';
+    const currency = ($('#reportCurrencySelect') && $('#reportCurrencySelect').value) || 'USD';
+    const params = new URLSearchParams({ lang, currency });
+    if (state.dataset) params.set('dataset', state.dataset);
+    return `${endpoint}?${params.toString()}`;
+  };
+  if ($('#previewReportBtn')) {
+    $('#previewReportBtn').onclick = () => window.open(buildReportUrl('/api/report/html'), '_blank', 'noopener,noreferrer');
+  }
+  if ($('#downloadReportBtn')) {
+    $('#downloadReportBtn').onclick = () => {
+      const url = buildReportUrl('/api/report/pdf');
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+  }
   $('#modalBackdrop').addEventListener('click', e => { if (e.target === $('#modalBackdrop')) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); $('#datasetDrawer').classList.remove('open'); $('#investigationMenu').classList.add('hidden'); } });
   window.addEventListener('resize', () => state.datasetSummary && renderChart(state.datasetSummary));

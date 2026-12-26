@@ -108,6 +108,19 @@
             <div class="tabs"><button class="tab active" data-tab="results">Results</button><button class="tab" data-tab="charts">Charts</button><button class="tab" data-tab="system">System View</button><button class="tab" data-tab="cases">Related Cases</button></div>
             <button id="periodButton" class="period-button" type="button">▣ Last 7 days ⌄</button>
           </div>
+          <div class="lab-report-bar" role="region" aria-label="Lab Report Export">
+            <span class="lab-report-label">ISO Lab Report</span>
+            <select id="reportLangSelect" aria-label="Report language">
+              <option value="en">English (LTR)</option>
+              <option value="ar">العربية (RTL)</option>
+            </select>
+            <select id="reportCurrencySelect" aria-label="Report currency">
+              <option value="USD">USD ($)</option>
+              <option value="AED">AED (د.إ)</option>
+            </select>
+            <button id="previewReportBtn" class="lab-report-btn lab-report-btn-primary" type="button">Preview &amp; Print PDF</button>
+            <button id="downloadReportBtn" class="lab-report-btn" type="button">Download PDF</button>
+          </div>
           <div class="results-body">
             <h2>Key Operating Indicators – Train 1</h2>
             <div id="kpiGrid" class="kpi-grid"></div>
