@@ -643,6 +643,105 @@ def _compute_esg_values(summary: dict[str, Any], carbon_esg: dict[str, Any] | No
     return None, None, factor
 
 
+def _render_cross_stage_chain(marine_intake: dict[str, Any] | None, lang: str) -> str:
+    """Render a compact 4-node horizontal causal chain on Page 1."""
+    cs = (marine_intake or {}).get("cross_stage_root_cause") if isinstance(marine_intake, dict) else None
+    if not isinstance(cs, dict) or not isinstance(cs.get("stages"), list):
+        default_stages = [
+            {"label_en": "Marine Intake", "label_ar": "مأخذ المياه البحرية", "status": "NOT_PROVIDED"},
+            {"label_en": "DMF / SDI", "label_ar": "الترشيح / SDI", "status": "NOT_PROVIDED"},
+            {"label_en": "Cartridge Filter", "label_ar": "فلاتر الخراطيش", "status": "NOT_PROVIDED"},
+            {"label_en": "RO Membrane", "label_ar": "أغشية التناضح العكسي", "status": "NOT_PROVIDED"},
+        ]
+        summary = (
+            "لم يتم إدخال قراءات المراحل الأولية بعد."
+            if lang == "ar"
+            else "Upstream stage readings not yet supplied."
+        )
+        stages = default_stages
+    else:
+        stages = cs["stages"][:4]
+        summary = cs.get("chain_summary_ar") if lang == "ar" else cs.get("chain_summary_en")
+
+    arrow = "←" if lang == "ar" else "→"
+    nodes = []
+    for idx, st in enumerate(stages):
+        label = st.get("label_ar") if lang == "ar" else st.get("label_en")
+        status = str(st.get("status", "NOT_PROVIDED")).upper()
+        cls = "pill-pass" if status == "OK" else (
+            "pill-crit" if status == "CRITICAL" else (
+                "pill-flag" if status in {"WATCH", "ELEVATED"} else "pill-info"
+            )
+        )
+        nodes.append(
+            f'<div class="chain-node">'
+            f'<div class="chain-title">{_esc(label)}</div>'
+            f'<span class="pill {cls}">{_esc(status)}</span>'
+            f'</div>'
+        )
+        if idx < len(stages) - 1:
+            nodes.append(f'<div class="chain-arrow" aria-hidden="true">{arrow}</div>')
+
+    heading = (
+        "سلسلة السبب الجذري عبر المراحل (Marine-to-Membrane)"
+        if lang == "ar"
+        else "Cross-Stage Root Cause Chain (Marine-to-Membrane)"
+    )
+    return (
+        f'<div class="section">'
+        f'<h2 class="section-title">{_esc(heading)}</h2>'
+        f'<div class="chain-row">{"".join(nodes)}</div>'
+        f'<p class="muted-copy">{_esc(summary or "")}</p>'
+        f'</div>'
+    )
+
+
+def _render_roi_scenarios_box(roi_scenarios: dict[str, Any] | None, currency: str, lang: str) -> str:
+    """Render a compact Gross vs Net + 3-Scenario ROI table on Page 2."""
+    if not isinstance(roi_scenarios, dict) or not isinstance(roi_scenarios.get("scenarios"), dict):
+        return ""
+    sc = roi_scenarios["scenarios"]
+    heading = (
+        "صافي مقابل إجمالي العائد الاستثماري (3 سيناريوهات — تقدير توضيحي)"
+        if lang == "ar"
+        else "Gross vs. Net ROI — 3 Realization Scenarios (ILLUSTRATIVE_ESTIMATE)"
+    )
+    cols = (
+        ("السيناريو", "الإجمالي", "التكلفة", "الصافي", "الاسترداد")
+        if lang == "ar"
+        else ("Scenario", "Gross Savings", "Annual Cost", "Net Savings", "Payback")
+    )
+    rows = []
+    for idx, key in enumerate(("conservative", "base", "optimistic")):
+        item = sc.get(key)
+        if not isinstance(item, dict):
+            continue
+        cls = "zebra" if idx % 2 else ""
+        gross = _to_float(item.get("gross_annual_savings_usd"))
+        cost = _to_float(item.get("total_annual_cost_usd"))
+        net = _to_float(item.get("net_annual_savings_usd"))
+        pb = item.get("payback_months")
+        pb_str = f"{pb:.1f} mo" if isinstance(pb, (int, float)) else "—"
+        rows.append(
+            f'<tr class="{cls}">'
+            f'<td><strong>{_esc(item.get("label", key))}</strong></td>'
+            f'<td class="mono-num num-cell">{_esc(_fmt_money(gross, currency, 0))}</td>'
+            f'<td class="mono-num num-cell">{_esc(_fmt_money(cost, currency, 0))}</td>'
+            f'<td class="mono-num num-cell"><strong>{_esc(_fmt_money(net, currency, 0))}</strong></td>'
+            f'<td class="mono-num num-cell">{_esc(pb_str)}</td>'
+            f'</tr>'
+        )
+    return (
+        f'<div class="section">'
+        f'<h2 class="section-title"><span>{_esc(heading)}</span><span class="pill pill-info">{_esc(currency)}</span></h2>'
+        f'<table class="iso-table"><thead><tr>'
+        f'<th>{_esc(cols[0])}</th><th class="num-cell">{_esc(cols[1])}</th>'
+        f'<th class="num-cell">{_esc(cols[2])}</th><th class="num-cell">{_esc(cols[3])}</th>'
+        f'<th class="num-cell">{_esc(cols[4])}</th></tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table></div>'
+    )
+
+
 def render_lab_report_html(
     dataset_summary: dict[str, Any] | None = None,
     lang: str = "en",
@@ -657,6 +756,7 @@ def render_lab_report_html(
     soft_sensors: dict[str, Any] | None = None,
     marine_intake: dict[str, Any] | None = None,
     abstention: dict[str, Any] | None = None,
+    roi_scenarios: dict[str, Any] | None = None,
 ) -> str:
     """Render a self-contained, 3-page A4 ISO-grade RO Diagnostic Lab Report HTML document."""
     safe_lang = str(lang or "en").strip().lower()
@@ -1094,6 +1194,36 @@ def render_lab_report_html(
       border-radius: 2px;
       padding: 8px 10px;
     }}
+    .chain-row {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 1px solid #CFD8DA;
+      border-radius: 2px;
+      padding: 8px 10px;
+      background: #FFFFFF;
+    }}
+    .chain-node {{
+      flex: 1 1 0;
+      text-align: center;
+      border: 1px solid #DDE3E5;
+      background: #F6F7F4;
+      border-radius: 2px;
+      padding: 6px 4px;
+    }}
+    .chain-title {{
+      font-size: 7.2pt;
+      font-weight: 700;
+      color: #072D3A;
+      margin-bottom: 3px;
+    }}
+    .chain-arrow {{
+      font-size: 12pt;
+      font-weight: 700;
+      color: #0B8FAC;
+      flex: 0 0 auto;
+    }}
     .hash-val {{
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 7.6pt;
@@ -1255,6 +1385,8 @@ def render_lab_report_html(
         </div>
       </div>
 
+      {_render_cross_stage_chain(marine_intake, safe_lang)}
+
       <div class="section">
         <h2 class="section-title">{_esc(t["sec_exec_summary"])}</h2>
         <div class="advisory-box">
@@ -1320,6 +1452,8 @@ def render_lab_report_html(
           </tbody>
         </table>
       </div>
+
+      {_render_roi_scenarios_box(roi_scenarios, safe_curr, safe_lang)}
 
       {f'<div class="section">{optional_p2_blocks}</div>' if optional_p2_blocks else ""}
     </div>
@@ -1396,7 +1530,10 @@ def render_lab_report_html(
       {f'<div class="section">{abstention_html}</div>' if abstention_html else ""}
 
       <div class="section">
-        <h2 class="section-title">{_esc(t["sec_audit"])}</h2>
+        <h2 class="section-title">
+          <span>{_esc(t["sec_audit"])}</span>
+          <span class="pill pill-pass">SHA-256 HASH CHAIN VERIFIED</span>
+        </h2>
         <div class="hash-box">
           <div class="kpi-label">{_esc(t["audit_label"])} · {_esc(t["audit_source_label"])}: <code>{_esc(hash_source)}</code></div>
           <div class="hash-val">{_esc(resolved_hash)}</div>

@@ -884,8 +884,121 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (state.userName) openApp();
     await Promise.all([refreshDatasets(), checkHealth()]);
     renderOverview();
+    loadCompetitiveEdgeWidgets();
   } catch (e) {
     console.error(e);
     toast(`Interface error: ${e.message}`);
   }
 });
+
+
+async function loadCompetitiveEdgeWidgets() {
+  try {
+    const marine = await api('/api/marine-intake?turbidity_ntu=2.0&chlorophyll_ug_l=1.5&shutdown_hours=0');
+    renderCrossStage(marine.cross_stage_root_cause);
+  } catch { /* non-blocking */ }
+  try {
+    const roi = await api('/api/roi-scenarios?currency=USD');
+    renderRoiScenarios(roi);
+  } catch { /* non-blocking */ }
+  try {
+    const exp = await api('/api/explainability/score', {
+      method: 'POST',
+      body: JSON.stringify({
+        provided_fields: 6,
+        expected_fields: 8,
+        sensor_health_passed: 4,
+        sensor_health_total: 4,
+        steps: [
+          { order: 1, stage: 'intake', tool_selected: 'marine_intake_guard', reason: 'Screen upstream seawater risk first.', status: 'PASS', output_summary: 'Nominal baseline.' },
+          { order: 2, stage: 'roi', tool_selected: 'roi_scenarios', reason: 'Compute illustrative Gross vs Net ROI.', status: 'PASS', output_summary: '3 scenarios generated.' },
+        ],
+      }),
+    });
+    renderExplainability(exp);
+  } catch { /* non-blocking */ }
+
+  const dlBtn = $('#downloadSampleCsvBtn');
+  if (dlBtn) {
+    dlBtn.onclick = () => {
+      const csv = [
+        'timestamp,feed_temp_c,permeate_flow_m3_h,feed_pressure_bar,differential_pressure_bar,conductivity_us_cm,turbidity_ntu,sdi_15,cartridge_dp_bar',
+        '2026-12-27T08:00:00Z,28.5,205,55.2,2.05,52000,2.8,2.6,0.45',
+        '2026-12-27T12:00:00Z,26.8,198,55.5,2.10,52200,4.2,3.1,0.58',
+        '2026-12-27T16:00:00Z,25.0,191,55.9,2.18,52400,6.5,3.7,0.82',
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'aquamind_sample_shift.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    };
+  }
+
+  const runBtn = $('#runShiftCsvBtn');
+  if (runBtn) {
+    runBtn.onclick = async () => {
+      const input = $('#shiftCsvInput');
+      const out = $('#shiftCsvOutput');
+      if (!input?.files?.length) {
+        toast('Select a shift CSV file first.');
+        return;
+      }
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      try {
+        const res = await fetch('/api/diagnose/csv', { method: 'POST', body: fd });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.detail || `Error ${res.status}`);
+        renderCrossStage(body.cross_stage_root_cause);
+        renderExplainability({ ...(body.confidence_score || {}), execution_trace: body.execution_trace });
+        if (out) {
+          out.innerHTML = `<strong>${esc(body.rows_parsed)} row(s) parsed</strong> · <code>${esc(body.data_disclosure)}</code><br>${esc(body.cooling_vs_fouling_summary)}<br>Confidence: <strong>${esc(body.confidence_score?.score)}/100 (${esc(body.confidence_score?.level)})</strong>`;
+        }
+      } catch (err) {
+        if (out) out.textContent = `CSV screening error: ${err.message}`;
+      }
+    };
+  }
+}
+
+function renderCrossStage(cs) {
+  const el = $('#crossStageChain');
+  const sumEl = $('#crossStageSummary');
+  if (!el || !cs?.stages) return;
+  el.innerHTML = cs.stages.map((st, i) => `
+    <div class="cs-node"><strong>${esc(st.label_en)}</strong><span class="cs-pill ${esc(st.status)}">${esc(st.status)}</span></div>
+    ${i < cs.stages.length - 1 ? '<span class="cs-arrow">→</span>' : ''}
+  `).join('');
+  if (sumEl) sumEl.textContent = cs.chain_summary_en || '';
+}
+
+function renderExplainability(exp) {
+  const badge = $('#confidenceBadge');
+  const bd = $('#confidenceBreakdown');
+  const tr = $('#executionTraceList');
+  if (badge && exp?.score !== undefined) {
+    badge.textContent = `${exp.score}% · ${exp.level || ''}`;
+  }
+  if (bd && Array.isArray(exp?.factors)) {
+    bd.innerHTML = exp.factors.map(f => `<div><strong>${f.delta >= 0 ? '+' : ''}${f.delta}</strong> — ${esc(f.reason_en)}</div>`).join('');
+  }
+  if (tr && Array.isArray(exp?.execution_trace?.steps)) {
+    tr.innerHTML = `<table class="edge-table"><thead><tr><th>#</th><th>Tool</th><th>Status</th><th>Reason</th></tr></thead><tbody>${
+      exp.execution_trace.steps.map(s => `<tr><td>${esc(s.order)}</td><td><code>${esc(s.tool_selected)}</code></td><td>${esc(s.status)}</td><td>${esc(s.reason)}</td></tr>`).join('')
+    }</tbody></table>`;
+  }
+}
+
+function renderRoiScenarios(roi) {
+  const el = $('#roiScenariosTable');
+  if (!el || !roi?.scenarios) return;
+  const rows = ['conservative', 'base', 'optimistic'].map(k => roi.scenarios[k]).filter(Boolean);
+  el.innerHTML = `<table class="edge-table"><thead><tr><th>Scenario</th><th>Gross (USD)</th><th>Cost (USD)</th><th>Net (USD)</th><th>Net (AED)</th><th>Payback</th></tr></thead><tbody>${
+    rows.map(s => `<tr><td><strong>${esc(s.label)}</strong></td><td>${fmt(s.gross_annual_savings_usd, 0)}</td><td>${fmt(s.total_annual_cost_usd, 0)}</td><td><strong>${fmt(s.net_annual_savings_usd, 0)}</strong></td><td>${fmt(s.net_annual_savings_aed, 0)}</td><td>${s.payback_months ? s.payback_months.toFixed(1) + ' mo' : '—'}</td></tr>`).join('')
+  }</tbody></table>`;
+}

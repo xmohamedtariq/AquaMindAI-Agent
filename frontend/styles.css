@@ -181,3 +181,21 @@ html[data-theme="dark"] .verification-pill{background:linear-gradient(180deg,#46
 .lab-report-btn-primary:hover{background:#0B3E50}
 html[data-theme="dark"] .lab-report-bar{background:#0b2029;border-bottom-color:#1c3d4a}
 html[data-theme="dark"] .lab-report-label{color:#d8eef4}
+
+/* Competitive Edge widgets (AQUAMIND Marine Intelligence) */
+.edge-badge{display:inline-block;margin-left:6px;padding:1.5px 6px;border-radius:2px;font-size:.66rem;font-weight:700;background:#E8F2F5;color:#072D3A;border:1px solid #0B8FAC}
+.cross-stage-chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.cs-node{flex:1 1 110px;border:1px solid #CFD8DA;border-radius:2px;padding:8px;background:#F6F7F4;text-align:center}
+.cs-node strong{display:block;font-size:.76rem;color:#072D3A}
+.cs-pill{display:inline-block;margin-top:4px;padding:1px 6px;border-radius:2px;font-size:.65rem;font-weight:700}
+.cs-pill.OK{background:#E3F6F1;color:#0D6E59;border:1px solid #1FA88A}
+.cs-pill.WATCH,.cs-pill.ELEVATED{background:#FDF1DF;color:#9A5D12;border:1px solid #D98A2B}
+.cs-pill.CRITICAL{background:#FBE9EA;color:#8E2025;border:1px solid #B43238}
+.cs-pill.NOT_PROVIDED{background:#E8F2F5;color:#0B5C70;border:1px solid #0B8FAC}
+.cs-arrow{font-weight:800;color:#0B8FAC}
+.edge-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.edge-output{font-size:.76rem;line-height:1.45;margin-top:6px}
+.edge-table{width:100%;border-collapse:collapse;font-size:.74rem;margin-top:6px}
+.edge-table th{background:#072D3A;color:#fff;padding:5px 7px;text-align:left;border-bottom:2px solid #1FA88A}
+.edge-table td{padding:5px 7px;border-bottom:1px solid #DCE3E5}
+.edge-table tr:nth-child(even) td{background:#F6F7F4}

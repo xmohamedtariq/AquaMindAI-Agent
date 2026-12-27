@@ -28,9 +28,12 @@ from src.agent.runtime import AquaMindRuntime, RuntimeConfig
 from src.tools.abstention_certificate import issue_abstention_certificate, should_abstain
 from src.tools.audit_chain import build_audit_entry, verify_audit_chain
 from src.tools.carbon_esg import estimate_carbon_esg
+from src.tools.csv_shift_intake import MAX_CSV_BYTES, diagnose_shift_csv
+from src.tools.explainability import build_execution_trace, compute_confidence_score
 from src.tools.forecasting import forecast_plant_operations
 from src.tools.lab_report import render_lab_report_html, try_render_lab_report_pdf_bytes
 from src.tools.marine_intake_guard import assess_marine_intake_risk
+from src.tools.roi_scenarios import compute_roi_scenarios
 from src.tools.soft_sensors import estimate_soft_sensors
 from src.tools.what_if import run_what_if_scenario
 from src.tools.normalization import normalize_ro_performance
@@ -1275,6 +1278,12 @@ def _build_rendered_lab_report(dataset: str | None, lang: str, currency: str) ->
         },
     )
 
+    roi_data = summary.get("roi_estimate") or {}
+    roi_scenarios = compute_roi_scenarios(
+        gross_savings_usd=roi_data.get("annual_savings_usd"),
+        currency=safe_currency,
+    )
+
     rendered = render_lab_report_html(
         dataset_summary=summary,
         lang=safe_lang,
@@ -1286,6 +1295,7 @@ def _build_rendered_lab_report(dataset: str | None, lang: str, currency: str) ->
         soft_sensors=soft_sensors,
         marine_intake=marine_intake,
         abstention=abstention,
+        roi_scenarios=roi_scenarios,
     )
     return rendered, safe_lang, safe_currency
 
@@ -1389,6 +1399,13 @@ def api_marine_intake(
     oil_sheen_detected: bool = False,
     temp_c: float = 30.0,
     dissolved_oxygen_mg_l: float | None = None,
+    sdi_15: float | None = None,
+    sdi_5: float | None = None,
+    dmf_service_hours: float | None = None,
+    dmf_backwash_count: int | None = None,
+    cartridge_dp_bar: float | None = None,
+    normalized_flow_delta_pct: float | None = None,
+    wrong_cip_risk_detected: bool | None = None,
 ) -> dict[str, Any]:
     return assess_marine_intake_risk(
         turbidity_ntu=turbidity_ntu,
@@ -1397,6 +1414,70 @@ def api_marine_intake(
         temp_c=temp_c,
         shutdown_hours=shutdown_hours,
         dissolved_oxygen_mg_l=dissolved_oxygen_mg_l,
+        sdi_15=sdi_15,
+        sdi_5=sdi_5,
+        dmf_service_hours=dmf_service_hours,
+        dmf_backwash_count=dmf_backwash_count,
+        cartridge_dp_bar=cartridge_dp_bar,
+        normalized_flow_delta_pct=normalized_flow_delta_pct,
+        wrong_cip_risk_detected=wrong_cip_risk_detected,
+    )
+
+
+class ExplainabilityScoreRequest(BaseModel):
+    provided_fields: int = 0
+    expected_fields: int = 8
+    sensor_health_passed: int = 0
+    sensor_health_total: int = 0
+    has_conflicting_signals: bool = False
+    injection_blocked: bool = False
+    data_age_hours: float | None = None
+    steps: list[dict[str, Any]] | None = None
+
+
+@app.post("/api/explainability/score")
+def api_explainability_score(payload: ExplainabilityScoreRequest) -> dict[str, Any]:
+    result = compute_confidence_score(
+        provided_fields=payload.provided_fields,
+        expected_fields=payload.expected_fields,
+        sensor_health_passed=payload.sensor_health_passed,
+        sensor_health_total=payload.sensor_health_total,
+        has_conflicting_signals=payload.has_conflicting_signals,
+        injection_blocked=payload.injection_blocked,
+        data_age_hours=payload.data_age_hours,
+    )
+    if payload.steps is not None:
+        result["execution_trace"] = build_execution_trace(payload.steps)
+    return result
+
+
+@app.post("/api/diagnose/csv")
+async def api_diagnose_csv(file: UploadFile = File(...)) -> dict[str, Any]:
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        raise HTTPException(status_code=400, detail="Only .csv files are accepted.")
+    payload = await file.read()
+    if len(payload) > MAX_CSV_BYTES:
+        raise HTTPException(status_code=400, detail="CSV exceeds maximum size of 1 MB.")
+    try:
+        return diagnose_shift_csv(payload, filename=file.filename)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/roi-scenarios")
+def api_roi_scenarios(
+    gross_savings_usd: float | None = None,
+    subscription_usd: float = 12_000.0,
+    setup_usd: float = 0.0,
+    hosting_usd: float = 1_200.0,
+    currency: str = "USD",
+) -> dict[str, Any]:
+    return compute_roi_scenarios(
+        gross_savings_usd=gross_savings_usd,
+        subscription_usd=subscription_usd,
+        setup_usd=setup_usd,
+        hosting_usd=hosting_usd,
+        currency=currency,
     )
 
 

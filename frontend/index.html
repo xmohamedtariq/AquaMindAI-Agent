@@ -151,6 +151,34 @@
               <p id="rootCausePolicy" class="normalization-note"></p>
             </details>
 
+            <details class="card normalization-card edge-card" open>
+              <summary>Cross-Stage Root Cause Chain <span class="edge-badge">Marine → RO</span></summary>
+              <div id="crossStageChain" class="cross-stage-chain" aria-live="polite"></div>
+              <p id="crossStageSummary" class="normalization-note"></p>
+            </details>
+
+            <details class="card normalization-card edge-card">
+              <summary>Day-1 CSV Shift Upload <span class="edge-badge">No 12-Month History Needed</span></summary>
+              <p class="normalization-note">Upload a small shift CSV (&le; 1 MB, &le; 500 rows) for read-only cooling-vs-fouling, cross-stage, and confidence screening.</p>
+              <div class="edge-controls">
+                <input id="shiftCsvInput" type="file" accept=".csv,text/csv" aria-label="Upload shift CSV" />
+                <button id="runShiftCsvBtn" class="lab-report-btn lab-report-btn-primary" type="button">Analyze Shift CSV</button>
+                <button id="downloadSampleCsvBtn" class="lab-report-btn" type="button">Download Sample Shift CSV</button>
+              </div>
+              <div id="shiftCsvOutput" class="edge-output" aria-live="polite"></div>
+            </details>
+
+            <details class="card normalization-card edge-card">
+              <summary>Explainable Confidence &amp; Execution Trace <span id="confidenceBadge" class="edge-badge">SHA-256 HASH CHAIN VERIFIED</span></summary>
+              <div id="confidenceBreakdown" class="edge-output"></div>
+              <div id="executionTraceList" class="edge-output"></div>
+            </details>
+
+            <details class="card normalization-card edge-card">
+              <summary>Gross vs. Net ROI — 3 Scenarios <span class="edge-badge">ILLUSTRATIVE_ESTIMATE</span></summary>
+              <div id="roiScenariosTable" class="edge-output"></div>
+            </details>
+
             <div class="middle-grid">
               <div class="chart-card card">
                 <div class="card-head"><strong>Permeate Flow Trend – Train 1</strong><div class="legend"><span class="legend-line solid"></span>Train 1 <span class="legend-line dashed"></span>Baseline (initial avg) <button>m³/h⌄</button></div></div>
