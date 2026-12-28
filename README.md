@@ -1,311 +1,472 @@
 <div align="center">
+  <img src="docs/assets/permeate-crest-mark.png" alt="Permeate Crest — AquaMindAI mark" width="176" />
+  <h1>AquaMindAI-Agent</h1>
+  <p><strong>PERMEATE CREST · PURE PRECISION</strong></p>
+  <p><strong>The Read-Only Intelligence Layer for RO Operations</strong></p>
+  <p>Transforming limited operational CSV data into explainable, auditable desalination diagnostics.</p>
 
-<img src="./docs/assets/aquamind-banner.jpg" alt="AquaMind AI Agent — Pure Precision" width="100%" />
-
-<br />
-
-### **The Read-Only Intelligence Layer for RO Operations**
-
-*Transforming limited operational CSV data into explainable, auditable desalination diagnostics.*
-
-<p>
-  <a href="https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/"><img src="https://img.shields.io/badge/LIVE_PROTOTYPE-Vercel-072D3A?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Prototype" /></a>
-  <a href="https://aquamindai-agent.onrender.com/"><img src="https://img.shields.io/badge/INTERACTIVE_DEMO-Streamlit-0B8FAC?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit Demo" /></a>
-  <a href="https://github.com/xmohamedtariq/AquaMindAI-Agent/releases"><img src="https://img.shields.io/badge/TESTS-822%2F822_PASSED-1FA88A?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests Passed" /></a>
-  <a href="./tests"><img src="https://img.shields.io/badge/COVERAGE-100.00%25-1FA88A?style=for-the-badge" alt="100% Coverage" /></a>
-  <a href="https://m8ven.ai/mcp/xmohamedtariq/aquamindai-agent"><img src="https://m8ven.ai/badge/mcp/xmohamedtariq/aquamindai-agent" alt="M8ven Trust Score" /></a>
-</p>
-
-<p>
-  <img src="https://img.shields.io/badge/Python-3.14-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.14" />
-  <img src="https://img.shields.io/badge/MCP_SDK-2.3.0-072D3A?style=flat-square" alt="MCP SDK 2.3.0" />
-  <img src="https://img.shields.io/badge/FastAPI-Production-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Standard-ASTM_D4516--19a_Based-0B8FAC?style=flat-square" alt="ASTM D4516-19a Based" />
-  <img src="https://img.shields.io/badge/Audit-SHA--256_Hash_Chain-1FA88A?style=flat-square" alt="SHA-256 Hash Chain" />
-  <img src="https://img.shields.io/badge/Mode-Read--Only_Advisory-D98A2B?style=flat-square" alt="Read-Only Advisory" />
-  <img src="https://img.shields.io/badge/License-MIT-4A5B62?style=flat-square" alt="MIT License" />
-</p>
-
-<p>
-  <a href="https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/">🚀 <b>Live UI</b></a> &nbsp;·&nbsp;
-  <a href="https://aquamindai-agent.onrender.com/">🌊 <b>Streamlit Demo</b></a> &nbsp;·&nbsp;
-  <a href="./agent_spec.md">📋 <b>Agent Spec</b></a> &nbsp;·&nbsp;
-  <a href="./DEMO.md">🎬 <b>Demo Guide</b></a> &nbsp;·&nbsp;
-  <a href="./cost_analysis.md">💰 <b>Cost Analysis</b></a> &nbsp;·&nbsp;
-  <a href="https://xmohamedtariq.github.io/AquaMindAI-Agent-Showcase/">🌐 <b>Showcase</b></a>
-</p>
-
-<sub>Dubai Chamber of Digital Economy &nbsp;•&nbsp; Create AI Agents Championship 2026–2027 &nbsp;•&nbsp; <b>Best Business AI Agent</b> &nbsp;•&nbsp; Working Prototype (Field Validation Pending)</sub>
-
+  <p>
+    <a href="https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/"><img src="https://img.shields.io/badge/Live_Web_Prototype-Open-0B7285?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Web Prototype" /></a>
+    <a href="https://aquamindai-agent.onrender.com/"><img src="https://img.shields.io/badge/Interactive_Demo-Open-0B7285?style=for-the-badge&logo=streamlit&logoColor=white" alt="Interactive Demo" /></a>
+    <a href="https://github.com/xmohamedtariq/AquaMindAI-Agent"><img src="https://img.shields.io/badge/GitHub-Repository-183B46?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" /></a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.14-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.14" />
+    <img src="https://img.shields.io/badge/FastAPI-Deployed_Prototype-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+    <img src="https://img.shields.io/badge/MCP_SDK-2.3.0-183B46?style=flat-square" alt="MCP SDK 2.3.0" />
+    <img src="https://img.shields.io/badge/ASTM-D4516--19a_Based-0B7285?style=flat-square" alt="ASTM D4516-19a based" />
+    <img src="https://img.shields.io/badge/Tests-822%2F822_Passed-16856B?style=flat-square&logo=pytest&logoColor=white" alt="822 tests passed" />
+    <img src="https://img.shields.io/badge/Source_Statement_Coverage-100%25-16856B?style=flat-square" alt="100 percent source statement coverage" />
+    <img src="https://img.shields.io/badge/Mode-Read--Only_Advisory-C17A24?style=flat-square" alt="Read-only advisory" />
+    <img src="https://img.shields.io/badge/License-MIT-52636A?style=flat-square" alt="MIT License" />
+  </p>
+  <p><sub>Dubai Chamber of Digital Economy · Create AI Agents Championship 2026–2027 · Best Business AI Agent</sub></p>
 </div>
 
 ---
 
-## 🧭 Why AquaMind?
+> **Project status:** Working, deployed prototype. External RO-plant validation is pending. Automated software tests do not establish real-world diagnostic accuracy or customer savings.
 
-Reverse-osmosis (RO) desalination operators must separate **genuine membrane deterioration** from changing operating conditions (feedwater temperature) and upstream pretreatment disturbances (intake turbidity, SDI).
+## Contents
 
-**AquaMindAI-Agent** is a bounded, read-only AI engineering agent built around one clear operating principle:
-
-> **The LLM selects approved diagnostic tools. Deterministic Python performs every numerical calculation. Humans make every plant decision.**
-
-<table>
-  <tr>
-    <td width="25%" align="center">
-      <h3>⚡ Day-1 CSV</h3>
-      <p>Preliminary screening from <b>1–500 shift rows</b> (≤ 1 MB) without requiring a full 12-month seasonal dataset upfront.</p>
-    </td>
-    <td width="25%" align="center">
-      <h3>🔗 Cross-Stage</h3>
-      <p>Links <b>Intake Turbidity → DMF/SDI → Cartridge ΔP → RO Membranes</b> to trace upstream root causes.</p>
-    </td>
-    <td width="25%" align="center">
-      <h3>🛡️ Read-Only</h3>
-      <p><b>Zero PLC/SCADA write capability.</b> Issues formal <b>Abstention Certificates</b> when evidence is insufficient.</p>
-    </td>
-    <td width="25%" align="center">
-      <h3>🧾 Auditable</h3>
-      <p>Canonical JSON <b>SHA-256 hash chain</b>, execution traces, and 3-page bilingual Classic Lab Reports.</p>
-    </td>
-  </tr>
-</table>
+- [Overview](#-overview)
+- [Why AquaMindAI](#-why-aquamindai)
+- [Live experiences](#-live-experiences)
+- [How the agent works](#-how-the-agent-works)
+- [Core capabilities](#-core-capabilities)
+- [MCP and persistent memory](#-mcp-and-persistent-memory)
+- [Safety and human oversight](#-safety-and-human-oversight)
+- [Engineering verification](#-engineering-verification)
+- [Synthetic diagnostic examples](#-synthetic-diagnostic-examples)
+- [Current limitations and validation plan](#-current-limitations-and-validation-plan)
+- [Quickstart](#-quickstart)
+- [Configuration](#-configuration)
+- [Reproduce the test suite](#-reproduce-the-test-suite)
+- [Repository structure](#-repository-structure)
+- [Evidence and technical references](#-evidence-and-technical-references)
+- [Commercial hypothesis](#-commercial-hypothesis)
+- [Creator](#-creator)
 
 ---
 
-## 🚀 Live Experiences
+## 🌊 Overview
 
-| Surface | Experience | Launch |
-| :--- | :--- | :--- |
-| ⚡ **Production Web UI** | 50/50 split-screen sign-in with 1-click **Judge Demo**, 5 responsive tabs (`Desktop · Tablet · Mobile`), Light/Dark theme, `EN/AR` (`LTR/RTL`) & `USD/AED` switching, and Classic Lab Report export | [**Open on Vercel →**](https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/) |
-| 🌊 **Interactive Demo** | Direct autonomous investigation workflow hosted on Render for step-by-step capstone inspection | [**Open on Streamlit →**](https://aquamindai-agent.onrender.com/) |
+**AquaMindAI-Agent** is a bounded, read-only AI engineering assistant for reverse-osmosis (RO) desalination operations. It analyzes available operating data, runs deterministic engineering tools, retrieves approved knowledge, and produces traceable diagnostic outputs for human review.
 
-### Inside the 5-Tab Workspace
-1. **`Operations & Diagnosis`** — KPI overview, `Evidence Sufficiency Score` (*internal heuristic*), scenario presets, execution trace, Raw vs. Normalized dual-line SVG chart, and Day-1 CSV shift upload.
-2. **`Marine Intake & Sensors`** — 6 editable intake/pretreatment parameters, 4-node horizontal Cross-Stage Root Cause Chain, sensor health checks, and virtual soft sensors.
-3. **`Forecast & What-If`** — Multi-domain trend projections and 5 What-If scenarios gated by `HUMAN APPROVAL REQUIRED`.
-4. **`ROI & Carbon ESG`** — Interactive Gross vs. Net savings-recovery sensitivity (`0–100%`, `USD / AED`) and Scope 2 emissions profile.
-5. **`Audit & Safety`** — Live **`SHA-256 HASH CHAIN VERIFIED`** tamper verifier, Abstention Certificate simulator, and safety test telemetry.
+The current prototype focuses on a specific operational question:
+
+> **Do observed RO performance changes indicate genuine membrane deterioration, or could they be explained by changing feedwater conditions or upstream pretreatment disturbances?**
+
+AquaMindAI is not a general-purpose chatbot and does not control desalination equipment.
+
+### Operating principle
+
+<div align="center">
+  <h3>Model-assisted investigation · Deterministic calculations · Human decisions</h3>
+  <p><strong>The agent selects from approved capabilities. Python tools perform numerical calculations. Engineers retain operational authority.</strong></p>
+</div>
+
+### At a glance
+
+| Area | Current implementation |
+|---|---|
+| Product mode | Read-only advisory; no PLC/SCADA write path |
+| Primary input | Shift-level CSV, 1–500 rows, up to 1 MB |
+| Engineering workflow | Supported ASTM D4516-19a-based normalization and cross-stage diagnostics |
+| Diagnostic chain | Intake → DMF/SDI → Cartridge ΔP → RO membranes |
+| Agent controls | Approved tool registry, safety checks, execution traces, abstention |
+| Knowledge interface | Model Context Protocol (MCP) |
+| Persistent incident memory | SQLite, with permission-controlled writes |
+| Outputs | Bilingual EN/AR Classic Lab Report and structured traces |
+| Current maturity | Deployed prototype; external operational validation pending |
 
 ---
 
-## 🧠 System Architecture
+## 🧭 Why AquaMindAI
+
+RO operators must interpret several interacting signals before deciding whether a performance change warrants further investigation. Feedwater temperature, intake turbidity, silt-density index (SDI), pretreatment condition, cartridge differential pressure, and membrane performance describe different parts of the process.
+
+AquaMindAI is designed to bring those signals into one explainable preliminary screening workflow.
+
+### The initial product wedge
+
+- **Day-1 CSV screening:** Preliminary analysis from limited shift-level data, without first requiring a full 12-month seasonal dataset for supported use cases.
+- **Cross-stage reasoning:** Connects marine intake and pretreatment indicators to downstream RO performance.
+- **Evidence-aware output:** Makes missing or insufficient evidence visible and can abstain rather than force a diagnosis.
+- **Operational reporting:** Produces bilingual reports intended to support engineering review and shift handover.
+- **Read-only boundary:** Does not issue commands to plant control systems.
+
+These are intended positioning advantages. Diagnostic superiority over established RO analytics platforms has not yet been demonstrated through an authorized head-to-head field benchmark.
+
+---
+
+## 🚀 Live experiences
+
+| Experience | What it provides | Link |
+|---|---|---|
+| **Web prototype** | Product-oriented interface, five-tab workspace, EN/AR and USD/AED switching, report export, and Judge Demo entry | [Open web prototype](https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/) |
+| **Interactive agent demo** | Step-by-step investigation workflow for technical inspection | [Open Streamlit demo](https://aquamindai-agent.onrender.com/) |
+| **Project showcase** | Visual project overview | [Open showcase](https://xmohamedtariq.github.io/AquaMindAI-Agent-Showcase/) |
+| **Agent specification** | Tool boundaries, permissions, and agent behavior | [Read agent specification](agent_spec.md) |
+| **Guided demo** | Suggested investigation walkthrough | [Read demo guide](DEMO.md) |
+
+### The five-tab workspace
+
+| Tab | Main functions |
+|---|---|
+| **1. Operations & Diagnosis** | KPI overview, scenario presets, Evidence Sufficiency Score (internal heuristic), execution trace, raw-versus-normalized chart, and CSV intake |
+| **2. Marine Intake & Sensors** | Intake and pretreatment parameters, cross-stage root-cause chain, sensor-health checks, and derived soft-sensor indicators |
+| **3. Forecast & What-If** | Trend projections and scenario exploration with human-approval gates |
+| **4. ROI & Carbon ESG** | Gross-versus-net savings sensitivity and energy-linked Scope 2 emissions estimates |
+| **5. Audit & Safety** | Hash-chain verification, abstention artifact, and safety-test telemetry |
+
+### Suggested first evaluation
+
+1. Open the [interactive Streamlit demo](https://aquamindai-agent.onrender.com/).
+2. Select the available demo dataset under the data-source controls.
+3. Run the investigation and inspect the investigation summary.
+4. Review the selected tools, observations, termination status, and generated report.
+
+Use synthetic examples for demonstrations unless real plant data has been approved for the specific processing environment.
+
+---
+
+## 🧠 How the agent works
+
+AquaMindAI combines a bounded agent workflow with an approved tool registry and deterministic engineering functions. Model-assisted reasoning is constrained by the available actions, permissions, task budget, and runtime limits.
 
 ```mermaid
-flowchart LR
-
-    U(("👤 Engineer"))
-    DATA[("📄 Shift CSV / API")]
-
-    subgraph UX["🖥️ Presentation Layer"]
-        WEB["Vercel 5-Tab UI"]
-        ST["Streamlit Demo"]
-    end
-
-    subgraph SAFE["🛡️ Safety Boundary"]
-        GUARD["Prompt-Injection Guard"]
-        PERM["Permission Policy"]
-    end
-
-    subgraph LOOP["⚙️ Bounded Agent Loop"]
-        PLAN["Plan / Select Tool"]
-        ACT["Act (Approved Registry)"]
-        OBS["Observe"]
-        REF["Reflect"]
-        DEC{"Evidence\nSufficient?"}
-
-        PLAN --> ACT --> OBS --> REF --> DEC
-        DEC -- Continue --> PLAN
-    end
-
-    subgraph TOOLS["🔬 Deterministic Engineering Tools"]
-        NORM["ASTM D4516-19a-Based\nNormalization"]
-        MAR["Marine-to-Membrane\nCross-Stage Chain"]
-        CSV["Day-1 CSV Screening"]
-        EXP["Explainability &\nAbstention"]
-        ROI["ROI · ESG · What-If\n· Forecast"]
-        MCP["MCP Knowledge\n(mcp 2.3.0)"]
-        MEM["SQLite Memory"]
-        REP["Classic Lab Report"]
-    end
-
-    LLM["✨ Swappable LLM Layer\nGemini 3.5 Flash-Lite"]
-    AUDIT[("🔐 SHA-256 Audit Chain")]
-    COST[("💰 Cost Tracker")]
-
-    U --> WEB & ST
-    DATA --> WEB & ST
-    WEB & ST --> GUARD --> PERM --> PLAN
-    LLM -. "Tool selection & summary" .-> PLAN
-    ACT --> NORM & MAR & CSV & EXP & ROI & MCP & MEM & REP
-    NORM & MAR & CSV & EXP & ROI & MCP & MEM & REP --> OBS
-
-    DEC -- Yes --> OUT["✅ Grounded Lab Report\n(Human Sign-Off)"]
-    DEC -- Insufficient --> ABST["⚠️ Abstention Certificate"]
-    DEC -- Unsafe --> BLK["🛑 SAFETY_BLOCK"]
-    DEC -- Limit --> LIM["⏱️ MAX_TURNS_REACHED"]
-
-    LOOP -.-> AUDIT & COST
+flowchart TD
+    A[Engineer / Operator] --> B[CSV Upload or API Input]
+    B --> C[Input Validation and Safety Guard]
+    C --> D[Sensor Health and Data Quality]
+    D --> E[Bounded Agent Orchestrator]
+    E --> F[Approved Diagnostic Tool Registry]
+    F --> G[Deterministic Engineering Calculations]
+    G --> H[Observe Results and Check Evidence]
+    H --> I{Evidence sufficient?}
+    I -- Yes --> J[Explainable Diagnostic Report]
+    I -- No --> K[Abstention Certificate]
+    I -- Unsafe --> L[Safety Block]
+    J --> M[SHA-256 Audit Chain]
+    K --> M
+    L --> M
+    M --> N[Human Engineer Review]
+    N --> O[Human-Owned Operational Decision]
+    O -. No automated actuation .-> P[PLC / SCADA: No Write Path]
 ```
 
----
+### Investigation sequence
 
-## ✨ Key Modules & Capabilities
+1. **Validate:** Check file structure, supported fields, and input safety.
+2. **Assess:** Screen sensor health and data quality.
+3. **Normalize:** Apply supported ASTM D4516-19a-based normalization calculations.
+4. **Diagnose:** Evaluate available intake, pretreatment, cartridge, and membrane indicators.
+5. **Assess evidence:** Produce an internal Evidence Sufficiency Score and determine whether the available evidence supports an output.
+6. **Record:** Write execution and audit events to the configured trace and hash-chain mechanisms.
+7. **Report:** Generate a structured bilingual report or an explicit abstention artifact.
+8. **Review:** A qualified human reviews the findings; plant decisions remain outside the agent's authority.
 
-### Core Agent & Competitive Edge
-| Domain | Module | Responsibility |
-| :--- | :--- | :--- |
-| 🔗 **Cross-Stage Root Cause** | `src/tools/marine_intake_guard.py` | Links turbidity, optional `SDI 15/5`, `DMF` service hours/backwash, and `Cartridge ΔP` to membrane decline |
-| 🔍 **Explainability** | `src/tools/explainability.py` | Deterministic `Evidence Sufficiency Score` (*heuristic, not calibrated probability*) + execution trace |
-| 📄 **Day-1 CSV Intake** | `src/tools/csv_shift_intake.py` | `1–500` rows (`≤ 1 MB`), flexible column aliases & prompt-injection scanning |
-| 💵 **ROI Sensitivity** | `src/tools/roi_scenarios.py` | Gross vs. Net savings-recovery scenarios (`USD / AED`) against `$12,000/yr` base SaaS model |
-| 📈 **Forecasting** | `src/tools/forecasting.py` | Multi-domain degradation trend projection |
-| 🌱 **Carbon & ESG** | `src/tools/carbon_esg.py` | Scope 2 energy-linked emissions impact modeling |
-| 🧪 **What-If Simulator** | `src/tools/what_if.py` | Operational trade-off scenarios with human-approval gates |
-| 📡 **Virtual Soft Sensors** | `src/tools/soft_sensors.py` | Derived indicator estimation when optional sensors are missing |
-| 🔐 **SHA-256 Audit Chain** | `src/tools/audit_chain.py` | Canonical JSON hash chain tamper detection (*not a public blockchain*) |
-| ✋ **Abstention Certificate** | `src/tools/abstention_certificate.py` | Formal refusal artifact when evidence is missing or insufficient |
-| 📋 **Classic Lab Report** | `src/tools/lab_report.py` | 3-page report with cross-stage diagram, ROI table & `SHA-256 HASH CHAIN VERIFIED` |
-
-### 🔌 Model Context Protocol & External Trust
-Built on the official **Model Context Protocol Python SDK (`mcp==2.3.0`)** under `src/mcp_integration`.
-
-AquaMindAI-Agent is listed on the **[M8ven Trust Index](https://m8ven.ai/mcp/xmohamedtariq/aquamindai-agent)** as a **Verified Publisher** and **Live Monitored** MCP project:
-- **2 MCP tools verified** as strictly read-only (`readOnlyHint = true`, `destructiveHint = false`, `idempotentHint = true`, `openWorldHint = false`).
-- Zero findings of credential exfiltration, sensitive-file access, or code obfuscation.
+The Evidence Sufficiency Score is an internal heuristic, not a statistically calibrated probability of diagnostic correctness.
 
 ---
 
-## ✅ Engineering Verification
+## ✨ Core capabilities
 
-> **Honest Distinction:** Automated unit tests confirm deterministic software correctness — **not real-world field diagnostic accuracy.**
+| Capability | Module | Purpose |
+|---|---|---|
+| **Marine-to-Membrane diagnosis** | `marine_intake_guard.py` | Relates turbidity and optional SDI, DMF service/backwash, and cartridge ΔP indicators to downstream RO performance |
+| **RO normalization** | `normalization.py` | Applies ASTM D4516-19a-based normalization to supported RO performance parameters |
+| **CSV shift intake** | `csv_shift_intake.py` | Accepts 1–500 rows (≤1 MB), supports column aliases, and screens input content |
+| **Evidence and explainability** | `explainability.py` | Produces an internal evidence-sufficiency heuristic and execution trace |
+| **Abstention** | `abstention_certificate.py` | Generates a formal artifact when available evidence is missing or insufficient |
+| **ROI sensitivity** | `roi_scenarios.py` | Models gross-versus-net savings scenarios; outputs are hypothetical, not verified customer savings |
+| **Forecasting** | `forecasting.py` | Projects trends within the limits of available input data |
+| **What-if analysis** | `what_if.py` | Explores operational trade-offs with human-approval boundaries |
+| **Soft sensors** | `soft_sensors.py` | Estimates derived indicators when supported inputs are available; estimates are not physical sensor readings |
+| **Carbon / ESG** | `carbon_esg.py` | Models energy-linked Scope 2 emissions impacts |
+| **Audit chain** | `audit_chain.py` | Uses canonical JSON and SHA-256 hash chaining to detect changes to recorded entries |
+| **Lab report** | `lab_report.py` | Generates a three-page EN/AR report with diagnostic context and a human sign-off area |
 
-| Verification Gate | Result | Notes |
-| :--- | :---: | :--- |
-| 🧪 **Automated Tests (`pytest`)** | **822 / 822 Passed** | `14.24s` · tag `checkpoint-822-100cov` |
-| 🎯 **Source Coverage (`--cov=src`)** | **100.00%** | `4,526` statements · `0` missed · zero `# pragma: no cover` |
-| 🛡️ **Prompt-Injection Suite (Early)** | **24 Blocked · 6 Benign Passed** | `0` false positives *(not independent pentesting)* |
-| 📡 **Sensor-Health Checks** | **4 / 4 Exercised** | Validated inside the automated test suite |
-| 🔌 **Official MCP SDK** | **`mcp==2.3.0` Verified** | End-to-end client/server protocol check passed |
-| 🗂️ **SQLite Memory Persistence** | **Verified Across Restarts** | Recovered across independent Python processes |
-| 🐛 **Real Bug Fixed & Retested** | **`KeyError: 'message'`** | `NON_RECOVERABLE_ERROR` in `normalization.py` |
-| ⛔ **PLC / SCADA Write Path** | **None** | Strictly read-only advisory prototype |
-| 💰 **Avg LLM Reference Cost** | **`$0.00062242 / task`** | `$0.10` budget cap · `gemini-3.5-flash-lite` (swappable) |
-| 🌍 **Field Accuracy (FP / FN)** | **Pending** | Awaiting independent multi-case real-plant benchmark |
+### Engineering boundary
 
-### Controlled Synthetic Benchmark Transparency
-| Scenario | Raw Δ | Normalized Δ | `wrong_cip_risk_detected` | `real_decline_detected` |
-| :--- | :---: | :---: | :---: | :---: |
-| `cooling_only_synthetic` | `-15.88%` | `0.00%` | `True` | `False` |
-| `true_decline_synthetic` | `-28.50%` | `-15.00%` | `False` | `True` |
+ASTM D4516-19a-based normalization applies only to supported parameters and implemented calculations. This is **not** a claim that the complete AquaMindAI system is ASTM-certified or endorsed by ASTM International.
 
 ---
 
-## 🔒 Standards, Limitations & Roadmap
+## 🔌 MCP and persistent memory
 
-- **Standards:** Uses **`ASTM D4516-19a-based normalization of supported RO performance parameters`** (*not* a claim of full ASTM certification for the entire system).
-- **Day-1 CSV Boundary:** Enables preliminary screening using available operational measurements; diagnostic scope depends on data completeness, reference conditions, and sensor availability. Missing or insufficient evidence triggers explicit **abstention**.
-- **Audit Integrity:** `SHA-256` hash chaining detects modification of existing log entries, but does **not** by itself guarantee absolute immutability against full chain rewrite.
-- **Model Swappability:** `gemini-3.5-flash-lite` sits behind a provider-agnostic layer for seamless replacement ahead of its announced retirement on/after **21 July 2027**.
-- **Two-Stage Validation Plan:**
-  1. **Stage 1 — Initial CSV Review:** Blind review by an independent SWRO engineer on a single de-identified shift CSV *(agreement, disagreements, errors & abstentions)*.
-  2. **Stage 2 — Multi-Case Benchmark:** Precision, recall, FP/FN rates, score calibration & `P50/P95` latency on independent labeled cases.
-- **Phase 2 Vision — Greenfield RO Design Copilot:** *Post-validation expansion helping prospective buyers evaluate water-quality lab reports, target output, and preliminary CapEx/OpEx trade-offs alongside specialist hydraulic tools (WAVE, DS2, IMSDesign).*
+AquaMindAI integrates the official **Model Context Protocol Python SDK (`mcp==2.3.0`)** through its MCP server/client implementation.
 
----
+The MCP layer exposes curated engineering knowledge through controlled tools and resources. The current project evidence records end-to-end protocol checks, including client/server connection, tool discovery, knowledge search, and resource access.
 
-## 📂 Reviewer Evidence Index
+### External MCP listing
 
-| Artifact | Link |
-| :--- | :--- |
-| 📋 Agent specification, tools, limits & permissions | [`agent_spec.md`](./agent_spec.md) |
-| ✅ Successful real-Gemini execution trace | [`traces/success_1.jsonl`](./traces/success_1.jsonl) |
-| 🔄 Near-failure data-quality recovery trace | [`traces/near_failure_recovery.jsonl`](./traces/near_failure_recovery.jsonl) |
-| 🛑 Safety-block trace (`SAFETY_BLOCK`) | [`traces/explicit_failure.jsonl`](./traces/explicit_failure.jsonl) |
-| ⏱️ Live task-failure trace (`MAX_TURNS_REACHED`) | [`traces/max_turns_failure.jsonl`](./traces/max_turns_failure.jsonl) |
-| 💰 Cost & token methodology | [`cost_analysis.md`](./cost_analysis.md) |
-| 🔬 Diagnostic & scenario evaluation logs | [`evidence/diagnostic_quality_evaluation.txt`](./evidence/diagnostic_quality_evaluation.txt) · [`evidence/diagnostic_scenario_evaluation.txt`](./evidence/diagnostic_scenario_evaluation.txt) |
-| 🔌 MCP SDK & end-to-end verification | [`evidence/mcp_runtime_resolution.txt`](./evidence/mcp_runtime_resolution.txt) · [`evidence/mcp_protocol_end_to_end.txt`](./evidence/mcp_protocol_end_to_end.txt) |
-| 🛡️ Safety, permissions & persistence logs | [`evidence/prompt_injection_safety.txt`](./evidence/prompt_injection_safety.txt) · [`evidence/permission_layer.txt`](./evidence/permission_layer.txt) · [`evidence/memory_restart_verify.txt`](./evidence/memory_restart_verify.txt) |
-| 🎬 Guided demo walkthrough | [`DEMO.md`](./DEMO.md) |
+AquaMindAI-Agent is listed in the [M8ven Trust Index](https://m8ven.ai/mcp/xmohamedtariq/aquamindai-agent). The listing reports publisher verification and monitoring status, and identifies two MCP tools as read-only under their declared behavior hints.
+
+This listing is an external repository/tool review. It is **not** a formal security certification, independent penetration test, or proof of field safety. Refer to the live listing for its current scan date and scope.
+
+### Persistent incident memory
+
+SQLite is used for persistent incident memory. Writes are permission-controlled rather than automatically granted to the agent planner. The verification materials include recovery checks across separate Python processes.
 
 ---
 
-## 💻 Quickstart & Reproduce Verification
+## 🛡️ Safety and human oversight
+
+Safety is enforced through architecture and permissions, not only through prompt instructions.
+
+| Control | Current boundary |
+|---|---|
+| Physical control | No PLC/SCADA write capability in the current prototype |
+| Tool execution | Restricted to the approved tool registry |
+| Prompt injection | Early malicious/benign test suite; not independent penetration testing |
+| Human approval | Required for high-impact or approval-gated actions and What-If workflows |
+| Abstention | Explicit output when evidence is insufficient |
+| Auditability | Execution traces and canonical JSON SHA-256 hash-chain verification |
+| Persistent writes | Permission-controlled |
+
+### Important integrity limitations
+
+- A SHA-256 hash chain can help detect changes to recorded entries. It does not, by itself, prevent an attacker from rebuilding an entire chain or provide independent trusted timestamping.
+- Soft-sensor values are derived estimates and must not be represented as direct physical measurements.
+- A read-only plant-control boundary does not automatically secure uploaded operational data or third-party API processing.
+- Before any real plant data is uploaded, verify the exact Google API product and endpoint, billing tier, request/response logging settings, abuse-monitoring terms, processing region, and applicable retention/deletion controls.
+- Do not upload confidential plant records unless the data owner has approved the processing arrangement.
+
+---
+
+## ✅ Engineering verification
+
+The following table is a **verification snapshot** from the documented test run. It describes software checks, not field diagnostic performance.
+
+| Verification gate | Recorded result | Interpretation |
+|---|---:|---|
+| Automated pytest suite | **822 / 822 passed** | Automated tests passed in the recorded run |
+| Source statement coverage | **100.00%** | 4,526 measured statements in `src/`; this is statement coverage, not branch coverage |
+| Prompt-injection suite | **24 malicious blocked** | Early test suite; not independent penetration testing |
+| Benign input checks | **6 passed; 0 false positives** | Limited to the recorded benign test set |
+| Sensor-health checks | **4 exercised** | Exercised within the automated suite |
+| MCP protocol | **End-to-end check passed** | Client/server and resource/tool verification recorded |
+| SQLite persistence | **Verified across restarts** | Stored incident recovered in an independent process check |
+| Bug regression | **Fixed and retested** | `KeyError: 'message'` in `normalization.py` |
+| PLC / SCADA write path | **None** | Read-only advisory prototype |
+| Field diagnostic accuracy | **Pending** | Requires independent labeled real-plant cases |
+| Latency and API recovery | **Pending benchmark** | P50/P95 and recovery measurements not yet reported |
+
+**Recorded test snapshot:** `822 passed in 14.24s` · tag: `checkpoint-822-100cov`.
+
+### Controlled synthetic examples
+
+| Scenario | Raw performance change | Normalized change | Wrong-CIP risk detected | Real decline detected |
+|---|---:|---:|---|---|
+| `cooling_only_synthetic` | −15.88% | 0.00% | `true` | `false` |
+| `true_decline_synthetic` | −28.50% | −15.00% | `false` | `true` |
+
+These are controlled synthetic examples that demonstrate expected software behavior. They are not independently validated plant cases and do not establish field accuracy.
+
+---
+
+## ⚠️ Current limitations and validation plan
+
+AquaMindAI is a working prototype awaiting external operational validation.
+
+### Not yet established
+
+- Diagnostic agreement, precision, recall, false-positive rate, and false-negative rate on independent real-plant data.
+- Verified customer savings or avoided CIP events.
+- Willingness to pay or paid customer demand at the proposed price.
+- Statistically calibrated confidence probabilities.
+- Full end-to-end LLM cost per completed task, including all model calls and retries.
+- Production-grade enterprise security, RBAC/SSO, and formal retention controls.
+- P50/P95 latency and concurrent-load capacity.
+
+### Two-stage validation plan
+
+**Stage 1 — Initial blind CSV review**
+
+An independent SWRO process engineer reviews one de-identified operational CSV and records expected findings before seeing AquaMindAI's output. The review records agreements, disagreements, errors, and abstentions across supported diagnostic areas. A single file is not used to claim general accuracy or a field-validated product.
+
+**Stage 2 — Multi-case benchmark**
+
+After a sufficient number of independent labeled cases are available, evaluate precision, recall, false positives, false negatives, abstention quality, confidence calibration, and P50/P95 latency.
+
+### Future direction — outside the current MVP
+
+A potential Greenfield RO Design Copilot may be explored after operational validation. It could help prospective buyers review water-quality reports, target output, and preliminary CapEx/OpEx trade-offs alongside specialist design tools. This is a future vision, not a current AquaMindAI capability.
+
+---
+
+## 💻 Quickstart
+
+### Requirements
+
+- Python 3.14 (as used in the recorded verification environment)
+- Git
+- A Gemini API key only if live model-assisted reasoning is enabled
+
+### 1. Clone the repository
 
 ```bash
-git clone [https://github.com/xmohamedtariq/AquaMindAI-Agent.git](https://github.com/xmohamedtariq/AquaMindAI-Agent.git)
+git clone https://github.com/xmohamedtariq/AquaMindAI-Agent.git
 cd AquaMindAI-Agent
+```
+
+### 2. Create and activate a virtual environment
+
+**Windows PowerShell**
+
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-**Windows PowerShell — Run Full 100% Coverage Gate:**
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 4. Configure live Gemini reasoning (optional)
+
+**Windows PowerShell**
+
 ```powershell
-& ".\.venv\Scripts\python.exe" -m pytest tests --cov=src --cov-report=term-missing --cov-fail-under=100
+$env:AQUAMIND_LLM_ENABLED = "true"
+$env:AQUAMIND_LLM_MODEL = "gemini-3.5-flash-lite"
+$env:AQUAMIND_TASK_BUDGET_USD = "0.10"
+$env:GEMINI_API_KEY = "<your-secret-key>"
 ```
 
-```text
-TOTAL   4526   0   100%
-822 passed in 14.24s
+Never commit API keys, credentials, customer CSVs, or private traces to the repository.
+
+### 5. Run the interactive demo
+
+```bash
+python -m streamlit run streamlit_app.py
 ```
 
-**Run Locally with Live Gemini Reasoning *(never commit API keys)*:**
-```powershell
-$env:AQUAMIND_LLM_ENABLED="true"
-$env:AQUAMIND_LLM_MODEL="gemini-3.5-flash-lite"
-$env:AQUAMIND_TASK_BUDGET_USD="0.10"
-$env:GEMINI_API_KEY="<your-secret-key>"
-& ".\.venv\Scripts\python.exe" -m streamlit run streamlit_app.py
-```
+For the deployed web experience, use the [Vercel web prototype](https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/).
 
 ---
 
-## 🗂️ Repository Structure
+## 🧪 Reproduce the test suite
+
+Run the full test suite with the documented source statement-coverage gate:
+
+```powershell
+python -m pytest tests --cov=src --cov-report=term-missing --cov-fail-under=100
+```
+
+The recorded verification snapshot is:
+
+```text
+822 passed in 14.24s
+TOTAL    4526    0    100%
+```
+
+Results can change with code, dependencies, Python version, environment variables, and external service availability. Re-run the command against the commit you intend to submit rather than relying only on this README snapshot.
+
+---
+
+## 🗂️ Repository structure
 
 ```text
 AquaMindAI-Agent/
-├── docs/assets/aquamind-banner.jpg   # Official Permeate Crest README hero banner
-├── frontend/                         # 50/50 split entry & 5-tab responsive Vercel UI
+├── docs/
+│   └── assets/
+│       └── permeate-crest-mark.png
+├── frontend/                  # Web interface
 ├── src/
-│   ├── agent/                        # Bounded runtime loop, planner, state & reflector
-│   ├── audit/                        # Append-only audit logging
-│   ├── cost/                         # Token, cost & budget tracking
-│   ├── knowledge/                    # Source-grounded engineering knowledge services
-│   ├── llm/                          # Swappable LLM layer (Gemini reasoner)
-│   ├── mcp_integration/              # Official MCP (2.3.0) server & client
-│   ├── memory/                       # Persistent SQLite incident memory
-│   ├── safety/                       # Prompt-injection guard & permissions
-│   ├── tools/                        # ASTM, marine intake, ROI, ESG, audit & reporting tools
-│   └── tracing/                      # Audit-safe JSONL execution tracing
-├── tests/                            # 822 automated tests (100.00% src coverage)
-├── data/ · knowledge/                # Controlled synthetic datasets & curated references
-├── traces/ · evidence/ · scripts/    # Reproducible traces, logs & evaluation scripts
-├── web_app.py · streamlit_app.py     # FastAPI (Vercel) & Streamlit (Render) entrypoints
-└── agent_spec.md · cost_analysis.md · DEMO.md · LICENSE
+│   ├── agent/                 # Agent runtime and orchestration
+│   ├── audit/                 # Audit logging
+│   ├── cost/                  # Token, cost, and budget tracking
+│   ├── knowledge/             # Curated engineering knowledge
+│   ├── llm/                   # Provider/model integration layer
+│   ├── mcp_integration/       # MCP server and client
+│   ├── memory/                # SQLite incident memory
+│   ├── safety/                # Prompt-injection guard and permissions
+│   ├── tools/                 # Engineering, diagnostic, and reporting tools
+│   └── tracing/               # Structured execution traces
+├── tests/                     # Automated tests
+├── data/                      # Controlled datasets
+├── knowledge/                 # Curated references
+├── traces/                    # Reproducible JSONL traces
+├── evidence/                  # Verification output and evaluation evidence
+├── scripts/                   # Utility and evaluation scripts
+├── web_app.py                 # FastAPI entry point
+├── streamlit_app.py           # Streamlit entry point
+├── agent_spec.md              # Agent behavior and permissions
+├── cost_analysis.md           # Cost methodology
+├── DEMO.md                    # Demo walkthrough
+├── requirements.txt
+└── LICENSE
 ```
 
 ---
 
-## 👨‍💻 About the Creator
+## 📚 Evidence and technical references
 
-<div align="left">
+The repository includes supporting artifacts for reviewers who want to inspect implementation and test evidence.
 
-**Mohammed Tariq** (`@xmohamedtariq`)
-*Builder & Lead Developer — AquaMindAI-Agent*
+| Evidence | File |
+|---|---|
+| Agent behavior, tools, limits, and permissions | [`agent_spec.md`](agent_spec.md) |
+| Successful live-model execution trace | [`traces/success_1.jsonl`](traces/success_1.jsonl) |
+| Near-failure data-quality recovery | [`traces/near_failure_recovery.jsonl`](traces/near_failure_recovery.jsonl) |
+| Safety-block trace | [`traces/explicit_failure.jsonl`](traces/explicit_failure.jsonl) |
+| Runtime-limit failure trace | [`traces/max_turns_failure.jsonl`](traces/max_turns_failure.jsonl) |
+| Cost and token methodology | [`cost_analysis.md`](cost_analysis.md) |
+| Diagnostic quality evaluation | [`evidence/diagnostic_quality_evaluation.txt`](evidence/diagnostic_quality_evaluation.txt) |
+| Diagnostic scenario evaluation | [`evidence/diagnostic_scenario_evaluation.txt`](evidence/diagnostic_scenario_evaluation.txt) |
+| MCP runtime resolution | [`evidence/mcp_runtime_resolution.txt`](evidence/mcp_runtime_resolution.txt) |
+| MCP protocol end-to-end verification | [`evidence/mcp_protocol_end_to_end.txt`](evidence/mcp_protocol_end_to_end.txt) |
+| Prompt-injection safety checks | [`evidence/prompt_injection_safety.txt`](evidence/prompt_injection_safety.txt) |
+| Permission-layer verification | [`evidence/permission_layer.txt`](evidence/permission_layer.txt) |
+| Memory restart verification | [`evidence/memory_restart_verify.txt`](evidence/memory_restart_verify.txt) |
+| Guided demo walkthrough | [`DEMO.md`](DEMO.md) |
 
-Focused on designing **safe, deterministic, and evidence-grounded AI agent systems** for high-stakes industrial and operational workflows — combining bounded LLM reasoning, MCP tool orchestration, verifiable testing discipline, and clean human-in-the-loop product design.
+---
 
-[[https://img.shields.io/badge/GitHub-xmohamedtariq-072D3A?style=flat-square&logo=github&logoColor=white]](https://github.com/xmohamedtariq)
-[[https://img.shields.io/badge/Live_Product-AquaMindAI-0B8FAC?style=flat-square&logo=vercel&logoColor=white]](https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/)
-[[https://img.shields.io/badge/M8ven-Verified_Publisher-1FA88A?style=flat-square]](https://m8ven.ai/mcp/xmohamedtariq/aquamindai-agent)
+## 💼 Commercial hypothesis
 
-</div>
+AquaMindAI's initial commercial hypothesis is a proposed **$12,000 per licensed plant deployment per year**, subject to site-specific operational economics and buyer validation.
+
+- **Target users:** RO operators, shift supervisors, process engineers, and lab technicians.
+- **Potential buying accounts:** Plant owners and regional O&M contractors that may license multiple deployments.
+- **Initial target segment:** Mid-sized SWRO plants in the 3,000–20,000 m³/day range, initially focusing on the UAE and Saudi Arabia.
+- **Current commercial status:** No paid customers or live field pilots have been claimed in this project snapshot. Price acceptance, CAC, LTV, churn, and human service costs remain unvalidated.
+
+The price is a hypothesis, not an established market rate. A plant should be qualified on its own operational economics; capacity alone does not establish ROI.
+
+---
+
+## 👨‍💻 Creator
+
+**Mohammed Tariq** · [@xmohamedtariq](https://github.com/xmohamedtariq)<br>
+Builder & Lead Developer — AquaMindAI-Agent
+
+Focused on designing safe, deterministic, and evidence-grounded AI agent systems for industrial and operational workflows, combining bounded model reasoning, MCP tool orchestration, reproducible testing, and human-in-the-loop product design.
+
+- [GitHub](https://github.com/xmohamedtariq)
+- [AquaMindAI live prototype](https://aquamindai-agent-git-main-mohammed-tariq1.vercel.app/)
+- [AquaMindAI interactive demo](https://aquamindai-agent.onrender.com/)
+- [M8ven Trust Index listing](https://m8ven.ai/mcp/xmohamedtariq/aquamindai-agent)
 
 ---
 
 <div align="center">
-
-**AQUAMIND AI AGENT** &nbsp;·&nbsp; **PERMEATE CREST** &nbsp;·&nbsp; **PURE PRECISION**
-
-<sub>Built with engineering discipline for reliable reverse-osmosis desalination operations · Licensed under the <a href="./LICENSE">MIT License</a>.</sub>
-
+  <strong>AQUAMINDAI-AGENT · PERMEATE CREST · PURE PRECISION</strong>
+  <br />
+  <sub>Built with engineering discipline for explainable reverse-osmosis operations.</sub>
+  <br />
+  <sub>MIT License · Read-only advisory prototype · Field validation pending</sub>
 </div>
