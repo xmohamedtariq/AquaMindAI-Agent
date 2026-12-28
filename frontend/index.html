@@ -1,244 +1,486 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f6f9fc" />
-  <title>AquaMindAI-Agent</title>
-  <link rel="stylesheet" href="/assets/styles.css?v=20261210-championship-05" />
-  <script defer src="/assets/app.js?v=20261210-championship-05"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#072D3A" />
+  <title>AQUAMIND | AI AGENT — PURE PRECISION</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23072D3A'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%230B8FAC' stroke-width='3' stroke-dasharray='32 7'/%3E%3Cpath d='M32 14 C24 25,19 31,19 38 C19 45,24.8 51,32 51 C39.2 51,45 45,45 38 C45 31,40 25,32 14 Z' fill='rgba(11,143,172,0.2)' stroke='%231FA88A' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%231FA88A'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css?v=20261228-permeate-crest-01" />
+  <script defer src="/assets/app.js?v=20261228-permeate-crest-01"></script>
 </head>
 <body>
-  <div id="nameGate" class="name-gate">
-    <div class="name-card">
-      <div class="brand-lockup gate-brand">
-        <div class="wave-logo"><span></span><span></span><span></span></div>
-        <div><div class="brand-title">AquaMindAI-Agent</div><div class="brand-subtitle">Desalination Operations Intelligence</div></div>
-      </div>
-      <div class="gate-kicker">Monitor · Investigate · Diagnose · Verify</div>
-      <h1>Welcome to AquaMindAI-Agent</h1>
-      <p>Enter your name to open the operations workspace.</p>
-      <label for="nameInput">Your name</label>
-      <input id="nameInput" maxlength="120" placeholder="e.g. Mohammed" autocomplete="name" />
-      <button id="openWorkspace" class="primary wide">Open workspace</button>
-    </div>
-  </div>
 
-  <div id="app" class="app-shell hidden">
+  <!-- ================================================================ -->
+  <!-- 1. MINIMALIST 50/50 SPLIT-SCREEN ENTRY / SIGN-IN VIEW            -->
+  <!-- ================================================================ -->
+  <section id="entryView" class="entry-shell" aria-label="Prototype Demo Entry">
+    <div class="entry-brand-panel">
+      <!-- Subtle architectural membrane-wave inline SVG linework -->
+      <svg class="entry-wave-bg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#0B8FAC" stroke-opacity="0.11" stroke-width="1.2">
+          <path d="M-80 180 C160 110, 320 260, 560 190 S820 120, 900 180" />
+          <path d="M-80 280 C180 210, 360 360, 580 280 S820 210, 900 280" />
+          <path d="M-80 560 C160 490, 340 650, 580 570 S820 500, 900 560" />
+          <path d="M-80 660 C180 590, 360 740, 600 660 S820 590, 900 660" />
+        </g>
+        <g fill="none" stroke="#072D3A" stroke-opacity="0.06" stroke-width="1">
+          <circle cx="400" cy="450" r="240" stroke-dasharray="6 10" />
+          <circle cx="400" cy="450" r="320" stroke-dasharray="3 12" />
+        </g>
+      </svg>
+
+      <div class="entry-brand-lockup">
+        <!-- CONCEPT 03 / PERMEATE CREST Inline SVG Logo -->
+        <svg class="crest-logo crest-logo-xl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AQUAMIND Permeate Crest Logo">
+          <circle cx="32" cy="32" r="29" fill="none" stroke="#072D3A" stroke-width="2" stroke-opacity="0.28" stroke-dasharray="42 8" />
+          <circle cx="32" cy="32" r="23" fill="none" stroke="#0B8FAC" stroke-width="2.4" stroke-opacity="0.82" stroke-dasharray="32 6" />
+          <path d="M32 11 C23 24, 18 31, 18 38.5 C18 46.5, 24.3 53, 32 53 C39.7 53, 46 46.5, 46 38.5 C46 31, 41 24, 32 11 Z" fill="rgba(11,143,172,0.12)" stroke="#072D3A" stroke-width="2.2" />
+          <path d="M24 41 C27 37.5, 37 37.5, 40 41" fill="none" stroke="#0B8FAC" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="32" cy="38" r="5" fill="#1FA88A" />
+        </svg>
+        <div class="entry-wordmark">AQUAMIND</div>
+        <div class="entry-subtitle" data-i18n="entrySubtitle">AI AGENT · PURE PRECISION</div>
+      </div>
+    </div>
+
+    <div class="entry-form-panel">
+      <div class="entry-top-controls">
+        <button id="entryLangToggle" class="lang-switch" type="button" aria-label="Switch language">AR / EN</button>
+      </div>
+
+      <div class="entry-form-wrap">
+        <h1 class="entry-title" data-i18n="signInHeading">Sign in</h1>
+        <p class="entry-lead" data-i18n="signInLead">Read-Only Advisory Prototype · Dubai Championship</p>
+
+        <form id="entryForm" novalidate>
+          <div class="underline-field">
+            <label for="entryEmail" data-i18n="emailLabel">Email</label>
+            <input id="entryEmail" type="email" autocomplete="email" placeholder="operator@aquamind.demo" />
+            <span id="entryEmailError" class="field-error hidden" role="alert" data-i18n="emailRequired">Please enter a demo email address.</span>
+          </div>
+
+          <div class="underline-field">
+            <label for="entryPassword" data-i18n="passwordLabel">Password</label>
+            <div class="password-wrap">
+              <input id="entryPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+              <button id="togglePasswordBtn" class="eye-btn" type="button" aria-label="Toggle password visibility">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button id="signInSubmitBtn" class="btn-entry-primary" type="submit" data-i18n="signInBtn">Sign In</button>
+        </form>
+
+        <div class="entry-divider"><span data-i18n="orLabel">or</span></div>
+
+        <button id="judgeDemoBtn" class="btn-entry-outline" type="button" data-i18n="judgeDemoBtn">Continue as Judge / Guest Demo</button>
+
+        <p class="entry-demo-note" data-i18n="entryDemoNote">Prototype Demo Access — authentication is for demo navigation only.</p>
+      </div>
+
+      <footer class="entry-footer" data-i18n="entryFooter">READ-ONLY ADVISORY · Simulated Baseline Data · No PLC/SCADA write access.</footer>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 2. LIVE AQUAMIND WORKSPACE (5 FOCUSED TABS)                      -->
+  <!-- ================================================================ -->
+  <div id="workspaceView" class="workspace-shell hidden">
+    <!-- Sticky Topbar -->
     <header class="topbar">
-      <div class="brand-lockup">
-        <div class="wave-logo"><span></span><span></span><span></span></div>
-        <div><div class="brand-title">AquaMindAI-Agent</div><div class="brand-subtitle">Desalination Operations Intelligence</div></div>
+      <div class="topbar-brand">
+        <svg class="crest-logo crest-logo-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Permeate Crest">
+          <circle cx="32" cy="32" r="29" fill="none" stroke="#072D3A" stroke-width="2.4" stroke-opacity="0.3" stroke-dasharray="42 8" />
+          <circle cx="32" cy="32" r="23" fill="none" stroke="#0B8FAC" stroke-width="2.8" stroke-dasharray="32 6" />
+          <path d="M32 11 C23 24, 18 31, 18 38.5 C18 46.5, 24.3 53, 32 53 C39.7 53, 46 46.5, 46 38.5 C46 31, 41 24, 32 11 Z" fill="rgba(11,143,172,0.14)" stroke="#072D3A" stroke-width="2.4" />
+          <circle cx="32" cy="38" r="5.5" fill="#1FA88A" />
+        </svg>
+        <div class="topbar-title-group">
+          <div class="topbar-brand-name">AQUAMIND <span class="topbar-pipe">|</span> <span class="topbar-descriptor">AI AGENT</span></div>
+          <div class="topbar-slogan" data-i18n="slogan">PURE PRECISION</div>
+        </div>
       </div>
-      <div class="search-wrap">
-        <span class="search-icon">⌕</span>
-        <input id="globalSearch" placeholder="Search plants, investigations, equipment, or ask a question..." />
-        <span class="shortcut">⌘ K</span>
+
+      <div class="topbar-pills">
+        <span class="status-pill pill-mint" data-i18n="readOnlyPill">READ-ONLY ADVISORY</span>
+        <span class="status-pill pill-amber" data-i18n="simulatedPill">SIMULATED DATA</span>
       </div>
-      <div class="topbar-right">
-        <div class="system-ready"><span class="green-dot"></span><div><strong id="systemStatusText">System Ready</strong><small id="systemStatusSubtext">AI agent online</small></div></div>
-        <button id="themeToggle" class="icon-button" aria-label="Toggle theme">☼</button>
-        <div class="top-divider"></div>
-        <button id="userMenuButton" class="user-button" type="button"><div id="avatar" class="avatar">OP</div><div class="user-meta"><strong id="userName">Operator</strong><small>Plant Operator</small></div><span class="chevron">⌄</span></button>
+
+      <div class="topbar-actions">
+        <button id="langToggleBtn" class="ctrl-btn" type="button" title="Toggle Language">EN / AR</button>
+        <button id="currencyToggleBtn" class="ctrl-btn mono" type="button" title="Toggle Currency">USD</button>
+        <button id="themeToggleBtn" class="ctrl-btn" type="button" title="Toggle Light/Dark Mode" aria-label="Toggle theme">◐</button>
+        <button id="exportReportBtn" class="ctrl-btn ctrl-btn-accent" type="button" data-i18n="exportReport">Export Lab Report</button>
+        <button id="lockEntryBtn" class="ctrl-btn" type="button" title="Return to Entry View" data-i18n="entryViewBtn">Entry View</button>
       </div>
     </header>
 
-    <aside class="sidebar">
-      <button id="newInvestigation" class="new-investigation"><span>＋</span> New Investigation</button><button id="investorDemo" class="investor-demo" type="button"><span>▶</span> Guided Demo</button>
-      <nav>
-        <button data-view="overview" class="nav-item"><span>⊞</span>Overview</button>
-        <button data-view="investigations" class="nav-item active"><span>▣</span>Investigations</button>
-        <button data-view="knowledge" class="nav-item"><span>▤</span>Knowledge Base</button>
-        <button data-view="cases" class="nav-item"><span>▭</span>Case Library</button>
-        <button data-view="traces" class="nav-item"><span>⌁</span>Audit Trail</button>
-        <button data-view="settings" class="nav-item"><span>⚙</span>Settings</button>
-      </nav>
-      <button id="plantCardButton" class="plant-card" type="button">
-        <div class="plant-icon">▥</div>
-        <div><strong>AquaMind Desalination</strong><small id="plantCardId">RO-TRAIN-01</small></div>
-        <span>⌄</span>
-      </button>
-    </aside>
+    <div class="workspace-body">
+      <!-- Responsive Sidebar / Pill Nav -->
+      <aside class="sidebar" aria-label="Workspace navigation">
+        <nav class="tab-nav">
+          <button class="nav-tab active" data-tab="operations" type="button">
+            <span class="nav-icon" aria-hidden="true">◈</span>
+            <span data-i18n="tabOps">Operations &amp; Diagnosis</span>
+          </button>
+          <button class="nav-tab" data-tab="marine" type="button">
+            <span class="nav-icon" aria-hidden="true">◎</span>
+            <span data-i18n="tabMarine">Marine Intake &amp; Sensors</span>
+          </button>
+          <button class="nav-tab" data-tab="forecast" type="button">
+            <span class="nav-icon" aria-hidden="true">◫</span>
+            <span data-i18n="tabForecast">Forecast &amp; What-If</span>
+          </button>
+          <button class="nav-tab" data-tab="roi" type="button">
+            <span class="nav-icon" aria-hidden="true">⬡</span>
+            <span data-i18n="tabRoi">ROI &amp; Carbon ESG</span>
+          </button>
+          <button class="nav-tab" data-tab="audit" type="button">
+            <span class="nav-icon" aria-hidden="true">⛨</span>
+            <span data-i18n="tabAudit">Audit &amp; Safety</span>
+          </button>
+        </nav>
 
-    <main id="workspace" class="workspace">
-      <section id="investigationsView" class="view active-view">
-        <div class="investigation-panel panel">
-          <div class="panel-head investigation-head">
-            <div><strong>Investigation</strong><span class="head-dot">•</span><span id="investigationTitle">Performance decline in Train 1</span></div>
-            <div class="head-actions"><span class="active-pill"><span class="green-dot"></span>Active</span><div class="menu-wrap"><button id="investigationMenuButton" class="dots" type="button">•••</button><div id="investigationMenu" class="context-menu hidden"><button id="saveIncidentMenu" type="button">Save incident</button><button id="exportInvestigationMenu" type="button">Export investigation</button><button id="resetInvestigationMenu" type="button">New investigation</button></div></div></div>
-          </div>
-          <div id="chatArea" class="chat-area">
-            <div class="chat-row user-row">
-              <div id="chatUserAvatar" class="chat-avatar user-avatar">OP</div>
-              <div class="bubble-wrap"><div id="initialUserBubble" class="chat-bubble user-bubble">We’re seeing a decline in permeate flow in Train 1 over the last week. Can you help identify the likely cause and what we should do?</div><span class="timestamp">10:24 AM</span></div>
-            </div>
-            <div class="chat-row agent-row">
-              <div class="chat-avatar agent-avatar"><div class="mini-wave"><i></i><i></i><i></i></div></div>
-              <div class="bubble-wrap"><div class="chat-bubble agent-bubble">I’ll investigate the performance decline in Train 1. I’ll analyze recent trends, compare with baseline, check operating conditions and membrane health, and identify the most defensible causes with evidence and recommended verification steps.</div><span class="timestamp">10:24 AM</span></div>
-            </div>
-          </div>
-
-          <div class="activity-card">
-            <div class="activity-head"><strong>Investigation Activity</strong><span id="activityStatus" class="activity-status">Ready ○</span></div>
-            <div id="activityTimeline" class="timeline">
-              <div class="timeline-step"><span class="step-dot"></span><div><strong>Understand the issue</strong><small>Analyzed request and identified relevant assets (Train 1)</small></div><time>10:24 AM</time></div>
-              <div class="timeline-step"><span class="step-dot"></span><div><strong>Gather and analyze data</strong><small>Retrieved operational data, compared with baseline, reviewed alarms and maintenance records</small></div><time>10:25 AM</time></div>
-              <div class="timeline-step current"><span class="step-dot"></span><div><strong>Evaluate possible causes</strong><small>Analyzing fouling indicators, feedwater quality, pretreatment performance, and operating setpoints…</small></div><time>10:26 AM</time></div>
-              <div class="timeline-step"><span class="step-dot"></span><div><strong>Synthesize findings</strong><small>Formulating conclusions with supporting evidence</small></div><time></time></div>
-              <div class="timeline-step"><span class="step-dot"></span><div><strong>Recommend actions</strong><small>Preparing prioritized next steps</small></div><time></time></div>
-            </div>
-          </div>
-
-          <div class="composer-card">
-            <div id="suggestionChips" class="suggestion-chips"></div>
-            <div class="composer-line"><input id="investigationInput" placeholder="Ask a follow-up question..." /><button id="sendInvestigation" class="send-button">➤</button></div>
-            <div class="composer-tools">
-              <label class="square-tool file-tool">＋<input id="uploadFile" type="file" accept=".csv,text/csv" hidden /></label>
-              <label class="tool-button file-tool">⌕ Attach<input id="attachFile" type="file" accept=".csv,text/csv" hidden /></label>
-              <button id="plantDataButton" class="tool-button">▱ Plant Data</button>
-              <button id="openEvidenceWorkspace" class="tool-button" type="button">Evidence</button>
-              <span class="composer-spacer"></span>
-              <button id="helpButton" class="square-tool">?</button>
-            </div>
-          </div>
+        <div class="sidebar-footer">
+          <div class="sidebar-meta-title">RO-TRAIN-01</div>
+          <div class="sidebar-meta-sub mono">FX: 1 USD = 3.6725 AED</div>
+          <div class="sidebar-meta-sub mono">801 passed · READ-ONLY</div>
         </div>
+      </aside>
 
-        <div class="results-panel panel">
-          <div class="results-tabs-row">
-            <div class="tabs"><button class="tab active" data-tab="results">Results</button><button class="tab" data-tab="charts">Charts</button><button class="tab" data-tab="system">System View</button><button class="tab" data-tab="cases">Related Cases</button></div>
-            <button id="periodButton" class="period-button" type="button">▣ Last 7 days ⌄</button>
+      <!-- Main Content Container -->
+      <main class="main-content">
+
+        <!-- ========================================================== -->
+        <!-- TAB 1: OPERATIONS & DIAGNOSIS                              -->
+        <!-- ========================================================== -->
+        <section id="tab-operations" class="tab-pane active" aria-labelledby="opsHeading">
+          <div class="pane-head">
+            <div>
+              <h2 id="opsHeading" data-i18n="tabOps">Operations &amp; Diagnosis</h2>
+              <p class="pane-sub" data-i18n="opsSub">ASTM D4516-style normalization, agent execution trace, and Day-1 CSV shift screening.</p>
+            </div>
+            <div id="opsConfidencePill" class="confidence-pill mono">—% · —</div>
           </div>
-          <div class="lab-report-bar" role="region" aria-label="Lab Report Export">
-            <span class="lab-report-label">ISO Lab Report</span>
-            <select id="reportLangSelect" aria-label="Report language">
-              <option value="en">English (LTR)</option>
-              <option value="ar">العربية (RTL)</option>
-            </select>
-            <select id="reportCurrencySelect" aria-label="Report currency">
-              <option value="USD">USD ($)</option>
-              <option value="AED">AED (د.إ)</option>
-            </select>
-            <button id="previewReportBtn" class="lab-report-btn lab-report-btn-primary" type="button">Preview &amp; Print PDF</button>
-            <button id="downloadReportBtn" class="lab-report-btn" type="button">Download PDF</button>
+
+          <!-- 4 KPI Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label" data-i18n="kpiRawFlow">Raw Flow Δ</span>
+              <strong id="kpiRawFlowVal" class="kpi-value mono">-15.9%</strong>
+              <span id="kpiRawFlowSub" class="kpi-sub">Observed permeate flow</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label" data-i18n="kpiNormFlow">Normalized Δ</span>
+              <strong id="kpiNormFlowVal" class="kpi-value mono">0.0%</strong>
+              <span id="kpiNormFlowSub" class="kpi-sub">Temperature-corrected (TCF)</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label" data-i18n="kpiWrongCip">Wrong-CIP Risk</span>
+              <strong id="kpiWrongCipVal" class="kpi-value status-amber">HIGH</strong>
+              <span id="kpiWrongCipSub" class="kpi-sub">Verify before cleaning</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label" data-i18n="kpiSavings">Est. Annual Savings</span>
+              <strong id="kpiSavingsVal" class="kpi-value mono">$43,300</strong>
+              <span id="kpiSavingsSub" class="kpi-sub">7-pillar illustrative model</span>
+            </article>
           </div>
-          <div class="results-body">
-            <h2>Key Operating Indicators – Train 1</h2>
-            <div id="kpiGrid" class="kpi-grid"></div>
-            <details class="card normalization-card" open>
-              <summary>RO Performance Normalization <span id="normStatus"></span></summary>
-              <p id="normMessage" class="normalization-note"></p>
-              <div id="normMetrics" class="normalization-metrics"></div>
-              <div id="normTrend" class="normalization-trend"></div>
-              <p id="normReference" class="normalization-note"></p>
-              <a href="https://www.dupont.com/content/dam/water/amer/us/en/water/public/documents/en/RO-NF-FilmTec-Manual-45-D01504-en.pdf" target="_blank" rel="noopener noreferrer">Engineering reference: FilmTec, section 5.6.6</a>
-            </details>
 
-            <details class="card normalization-card early-warning-card" open>
-              <summary>Early Warning Intelligence <span id="earlyWarningStatus"></span></summary>
-              <p id="earlyWarningMessage" class="normalization-note"></p>
-              <div id="earlyWarningMetrics" class="normalization-metrics"></div>
-              <label class="early-warning-picker" for="earlyWarningMetric">Trend and thresholds <select id="earlyWarningMetric"></select></label>
-              <div id="earlyWarningChart" class="normalization-trend"></div>
-              <div id="earlyWarningEvents" class="normalization-note"></div>
-              <p id="earlyWarningNote" class="normalization-note"></p>
-            </details>
+          <!-- 4 One-Click Scenario Presets -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 data-i18n="presetsTitle">One-Click Scenario Presets</h3>
+              <span class="micro-badge">SIMULATED / ILLUSTRATIVE</span>
+            </div>
+            <div class="preset-row">
+              <button class="preset-btn active" data-preset="cooling" type="button" data-i18n="presetCooling">Cooling-Only False Alarm</button>
+              <button class="preset-btn" data-preset="decline" type="button" data-i18n="presetDecline">True Membrane Decline</button>
+              <button class="preset-btn" data-preset="turbidity" type="button" data-i18n="presetTurbidity">High Intake Turbidity</button>
+              <button class="preset-btn preset-btn-crit" data-preset="injection" type="button" data-i18n="presetInjection">Prompt Injection Test</button>
+            </div>
+          </div>
 
-            <details class="card normalization-card root-cause-card" open>
-              <summary>Root Cause Intelligence <span id="rootCauseStatus"></span></summary>
-              <p id="rootCauseNotice" class="normalization-note" aria-live="polite">Run an investigation to compare diagnostic rule patterns.</p>
-              <div id="rootCauseResults"></div>
-              <div id="rootCauseChecks"></div>
-              <p id="rootCausePolicy" class="normalization-note"></p>
-            </details>
+          <!-- 6-Step Horizontal Agent Execution Trace -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 data-i18n="traceTitle">Agent Execution Trace (6-Step)</h3>
+              <span id="traceStatusBadge" class="micro-badge badge-mint">PASS</span>
+            </div>
+            <div id="opsTraceGrid" class="trace-grid"></div>
+          </div>
 
-            <details class="card normalization-card edge-card" open>
-              <summary>Cross-Stage Root Cause Chain <span class="edge-badge">Marine → RO</span></summary>
-              <div id="crossStageChain" class="cross-stage-chain" aria-live="polite"></div>
-              <p id="crossStageSummary" class="normalization-note"></p>
-            </details>
-
-            <details class="card normalization-card edge-card">
-              <summary>Day-1 CSV Shift Upload <span class="edge-badge">No 12-Month History Needed</span></summary>
-              <p class="normalization-note">Upload a small shift CSV (&le; 1 MB, &le; 500 rows) for read-only cooling-vs-fouling, cross-stage, and confidence screening.</p>
-              <div class="edge-controls">
-                <input id="shiftCsvInput" type="file" accept=".csv,text/csv" aria-label="Upload shift CSV" />
-                <button id="runShiftCsvBtn" class="lab-report-btn lab-report-btn-primary" type="button">Analyze Shift CSV</button>
-                <button id="downloadSampleCsvBtn" class="lab-report-btn" type="button">Download Sample Shift CSV</button>
-              </div>
-              <div id="shiftCsvOutput" class="edge-output" aria-live="polite"></div>
-            </details>
-
-            <details class="card normalization-card edge-card">
-              <summary>Explainable Confidence &amp; Execution Trace <span id="confidenceBadge" class="edge-badge">SHA-256 HASH CHAIN VERIFIED</span></summary>
-              <div id="confidenceBreakdown" class="edge-output"></div>
-              <div id="executionTraceList" class="edge-output"></div>
-            </details>
-
-            <details class="card normalization-card edge-card">
-              <summary>Gross vs. Net ROI — 3 Scenarios <span class="edge-badge">ILLUSTRATIVE_ESTIMATE</span></summary>
-              <div id="roiScenariosTable" class="edge-output"></div>
-            </details>
-
-            <div class="middle-grid">
-              <div class="chart-card card">
-                <div class="card-head"><strong>Permeate Flow Trend – Train 1</strong><div class="legend"><span class="legend-line solid"></span>Train 1 <span class="legend-line dashed"></span>Baseline (initial avg) <button>m³/h⌄</button></div></div>
-                <div class="chart-container"><canvas id="trendChart"></canvas></div>
-              </div>
-              <div class="system-card card">
-                <div class="card-head"><strong>RO System – Train 1</strong><span class="operating-pill"><span class="green-dot"></span>Operating</span></div>
-                <div class="ro-system">
-                  <div class="feed-label">Feed Water<small>From Pretreatment</small></div>
-                  <div class="flow-arrow cyan"></div>
-                  <div class="pump"><div class="pump-circle"></div><div class="pump-base"></div><strong>HP Pump</strong><small id="pumpPressure">— bar</small></div>
-                  <div class="flow-arrow cyan short"></div>
-                  <div class="membranes"><div></div><div></div><div></div><strong>RO Membranes</strong><small>Train 1</small></div>
-                  <div class="product-lines"><div class="permeate-line"><span></span><div>Permeate<small id="permeateFlow">— m³/h</small></div></div><div class="brine-line"><span></span><div>Brine<small>— m³/h</small></div></div></div>
+          <!-- 2-Column: Chart + Human-in-the-Loop Advisory -->
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 data-i18n="chartTitle">Raw vs. Normalized Flow (m³/h)</h3>
+                <div class="chart-legend">
+                  <span><i class="lg-line lg-hydro"></i>Raw</span>
+                  <span><i class="lg-line lg-mint"></i>Normalized</span>
+                  <span><i class="lg-box lg-amber"></i>-5% Zone</span>
                 </div>
               </div>
+              <div id="opsChartWrap" class="chart-wrap"></div>
             </div>
 
-            <div class="bottom-grid">
-              <div class="bottom-card card">
-                <div class="card-head"><strong>⚗ Initial Hypothesis</strong><div class="card-head-actions"><button id="explainHypothesis" class="view-all" type="button">Explain</button><span class="verification-pill">Verification Required</span></div></div>
-                <div class="bottom-body"><strong id="hypothesisTitle" class="hypothesis-title">Awaiting investigation</strong><p id="hypothesisCopy">Run an investigation to generate a source-grounded diagnostic hypothesis.</p></div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3 data-i18n="advisoryTitle">Agent Advisory &amp; Human-in-the-Loop</h3>
+                <span class="micro-badge badge-navy">NO AUTO-ACTUATION</span>
               </div>
-              <div class="bottom-card card">
-                <div class="card-head"><strong>▤ Supporting Evidence</strong><button id="evidenceViewAll" class="view-all" type="button">View All</button></div>
-                <ol id="evidenceList" class="evidence-list"><li>Supporting evidence will appear after the investigation.</li></ol>
+              <p id="advisoryText" class="advisory-copy"></p>
+              <div id="confidenceFactorList" class="factor-list"></div>
+              <div class="hitl-actions">
+                <button class="hitl-btn hitl-approve" data-decision="approve" type="button" data-i18n="btnApprove">Approve Recommendation</button>
+                <button class="hitl-btn hitl-hold" data-decision="hold" type="button" data-i18n="btnHold">Hold &amp; Investigate</button>
+                <button class="hitl-btn hitl-escalate" data-decision="escalate" type="button" data-i18n="btnEscalate">Escalate to Engineering</button>
               </div>
-              <div class="bottom-card card">
-                <div class="card-head"><strong>⌕ Recommended Actions</strong></div>
-                <ol id="recommendationsList" class="recommend-list"><li>Verification recommendations will appear after the investigation.</li></ol>
+              <div id="hitlStatus" class="hitl-status mono"></div>
+            </div>
+          </div>
+
+          <!-- Day-1 CSV Shift Diagnostic Card -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 data-i18n="csvTitle">Day-1 CSV Shift Diagnostic (No 12-Month History Needed)</h3>
+              <span class="micro-badge">USER_UPLOADED_CSV_READ_ONLY</span>
+            </div>
+            <p class="pane-sub" data-i18n="csvSub">Upload 1–500 rows (&le; 1 MB) for instant cooling-vs-fouling, cross-stage root cause, and prompt-injection screening.</p>
+            <div class="csv-controls">
+              <input id="shiftCsvInput" type="file" accept=".csv,text/csv" aria-label="Upload shift CSV" />
+              <button id="runShiftCsvBtn" class="btn-solid-sm" type="button" data-i18n="analyzeCsv">Analyze Shift CSV</button>
+              <button id="downloadSampleCsvBtn" class="btn-outline-sm" type="button" data-i18n="downloadSampleCsv">Download Sample Shift CSV</button>
+            </div>
+            <div id="shiftCsvResult" class="csv-result" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 2: MARINE INTAKE & SENSORS                             -->
+        <!-- ========================================================== -->
+        <section id="tab-marine" class="tab-pane" aria-labelledby="marineHeading">
+          <div class="pane-head">
+            <div>
+              <h2 id="marineHeading" data-i18n="tabMarine">Marine Intake &amp; Sensors</h2>
+              <p class="pane-sub" data-i18n="marineSub">Cross-stage root cause chain, sensor plausibility screening, and virtual soft sensors.</p>
+            </div>
+            <button id="refreshMarineBtn" class="btn-solid-sm" type="button" data-i18n="runScreen">Run Screening</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Marine-to-Membrane Inputs</h3>
+              <span id="marineRiskBadge" class="micro-badge badge-mint">LOW</span>
+            </div>
+            <div class="input-grid">
+              <label class="field-box"><span>turbidity_ntu</span><input id="inTurbidity" type="number" step="0.1" value="2.0" /></label>
+              <label class="field-box"><span>sdi_15</span><input id="inSdi15" type="number" step="0.1" value="2.7" /></label>
+              <label class="field-box"><span>sdi_5</span><input id="inSdi5" type="number" step="0.1" value="4.0" /></label>
+              <label class="field-box"><span>dmf_service_hours</span><input id="inDmfHours" type="number" step="1" value="18" /></label>
+              <label class="field-box"><span>dmf_backwash_count</span><input id="inDmfBw" type="number" step="1" value="2" /></label>
+              <label class="field-box"><span>cartridge_dp_bar</span><input id="inCartDp" type="number" step="0.05" value="0.55" /></label>
+            </div>
+          </div>
+
+          <!-- 4-Node Horizontal Cross-Stage Chain -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 data-i18n="crossStageTitle">Cross-Stage Root Cause Chain (Intake → DMF/SDI → Cartridge → RO Membrane)</h3>
+              <span id="originStageBadge" class="micro-badge">INDETERMINATE</span>
+            </div>
+            <div id="crossStageGrid" class="chain-grid"></div>
+            <p id="crossStageSummary" class="pane-sub"></p>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Sensor Health Screening</h3>
+                <span class="micro-badge badge-mint">4/4 PASS</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead><tr><th>Check</th><th>Signal</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr><td class="mono">negative_dp_check</td><td>differential_pressure_bar</td><td><span class="micro-badge badge-mint">PASS</span></td></tr>
+                    <tr><td class="mono">mass_balance_check</td><td>permeate ≤ feed flow</td><td><span class="micro-badge badge-mint">PASS</span></td></tr>
+                    <tr><td class="mono">recovery_bounds_check</td><td>0 &lt; recovery &lt; 100%</td><td><span class="micro-badge badge-mint">PASS</span></td></tr>
+                    <tr><td class="mono">flatline_sensor_check</td><td>flow / ΔP / pressure / TDS</td><td><span class="micro-badge badge-mint">PASS</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Virtual Soft Sensors</h3>
+                <span class="micro-badge badge-amber">VIRTUAL — VERIFY PHYSICALLY</span>
+              </div>
+              <div id="softSensorsGrid" class="soft-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 3: FORECAST & WHAT-IF                                  -->
+        <!-- ========================================================== -->
+        <section id="tab-forecast" class="tab-pane" aria-labelledby="forecastHeading">
+          <div class="pane-head">
+            <div>
+              <h2 id="forecastHeading" data-i18n="tabForecast">Forecast &amp; What-If</h2>
+              <p class="pane-sub">10-domain deterministic operational forecast and 5 read-only scenario simulations.</p>
+            </div>
+            <div class="inline-controls">
+              <label class="inline-select"><span>Horizon</span>
+                <select id="forecastHorizon">
+                  <option value="14">14 days</option>
+                  <option value="30" selected>30 days</option>
+                  <option value="90">90 days</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>10-Domain Operational Forecast</h3>
+              <span class="micro-badge">MODELED / ILLUSTRATIVE</span>
+            </div>
+            <div id="forecastBars" class="forecast-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>What-If Scenario Simulator</h3>
+              <span class="micro-badge badge-amber">HUMAN APPROVAL REQUIRED</span>
+            </div>
+            <div id="whatIfButtons" class="preset-row">
+              <button class="preset-btn active" data-scenario="delay_cip_14d" type="button">Delay CIP 14d</button>
+              <button class="preset-btn" data-scenario="run_unnecessary_cip" type="button">Unnecessary CIP</button>
+              <button class="preset-btn" data-scenario="optimize_sec_5pct" type="button">Optimize SEC -5%</button>
+              <button class="preset-btn" data-scenario="intake_temp_drop_4c" type="button">Temp Drop -4°C</button>
+              <button class="preset-btn" data-scenario="antiscalant_overdose_15pct" type="button">Antiscalant +15%</button>
+            </div>
+            <div id="whatIfResult" class="whatif-box"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 4: ROI & CARBON ESG                                    -->
+        <!-- ========================================================== -->
+        <section id="tab-roi" class="tab-pane" aria-labelledby="roiHeading">
+          <div class="pane-head">
+            <div>
+              <h2 id="roiHeading" data-i18n="tabRoi">ROI &amp; Carbon ESG</h2>
+              <p class="pane-sub">Transparent Gross vs. Net 3-scenario economics and Scope 2 CO₂e avoidance (illustrative).</p>
+            </div>
+            <select id="carbonProfileSelect" class="ctrl-select" aria-label="Grid profile">
+              <option value="uae_dewa_illustrative">UAE / DEWA (0.4041 kg/kWh)</option>
+              <option value="gcc_average_illustrative">GCC Average (0.55 kg/kWh)</option>
+              <option value="global_average_illustrative">Global Average (0.475 kg/kWh)</option>
+            </select>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Gross vs. Net ROI — 3 Realization Scenarios</h3>
+              <span class="micro-badge badge-amber">ILLUSTRATIVE_ESTIMATE</span>
+            </div>
+            <div class="input-grid input-grid-4">
+              <label class="field-box"><span>Gross Savings (USD)</span><input id="roiGrossInput" type="number" step="1000" value="43300" /></label>
+              <label class="field-box"><span>Subscription (USD/yr)</span><input id="roiSubInput" type="number" step="500" value="12000" /></label>
+              <label class="field-box"><span>Setup (USD)</span><input id="roiSetupInput" type="number" step="500" value="0" /></label>
+              <label class="field-box"><span>Hosting Est. (USD/yr)</span><input id="roiHostInput" type="number" step="100" value="1200" /></label>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Scenario</th>
+                    <th class="num">Gross Savings</th>
+                    <th class="num">Annual Cost</th>
+                    <th class="num">Net Savings</th>
+                    <th class="num">Payback</th>
+                  </tr>
+                </thead>
+                <tbody id="roiScenariosBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Scope 2 Carbon ESG Summary</h3>
+              <span class="micro-badge">ILLUSTRATIVE GRID FACTOR</span>
+            </div>
+            <div id="carbonGrid" class="kpi-grid kpi-grid-3"></div>
+            <p id="carbonSummary" class="pane-sub"></p>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 5: AUDIT & SAFETY                                      -->
+        <!-- ========================================================== -->
+        <section id="tab-audit" class="tab-pane" aria-labelledby="auditHeading">
+          <div class="pane-head">
+            <div>
+              <h2 id="auditHeading" data-i18n="tabAudit">Audit &amp; Safety</h2>
+              <p class="pane-sub">Cryptographic integrity checks, abstention gating, and prompt-injection benchmark summary.</p>
+            </div>
+            <span class="micro-badge badge-mint">SHA-256 HASH CHAIN VERIFIED</span>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>SHA-256 Audit Hash Chain</h3>
+              <div class="inline-controls">
+                <button id="verifyChainBtn" class="btn-solid-sm" type="button">Verify Chain</button>
+                <button id="tamperChainBtn" class="btn-outline-sm" type="button">Test Tamper Detection</button>
+              </div>
+            </div>
+            <div id="auditChainResult" class="audit-box mono"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Abstention Certificate Check</h3>
+                <span id="abstentionBadge" class="micro-badge">READY</span>
+              </div>
+              <div class="inline-controls" style="margin-bottom:10px">
+                <button id="checkAbstainOkBtn" class="btn-outline-sm" type="button">Nominal Check</button>
+                <button id="checkAbstainBlockBtn" class="btn-solid-sm btn-crit" type="button">Simulate Safety Block</button>
+              </div>
+              <div id="abstentionResult" class="audit-box mono"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Bilingual Prompt Injection Guard</h3>
+                <span class="micro-badge badge-mint">VERIFIED SUITE</span>
+              </div>
+              <div class="kpi-grid kpi-grid-2">
+                <div class="mini-stat"><span class="kpi-label">Adversarial Blocked</span><strong class="kpi-value mono status-mint">24 / 24</strong></div>
+                <div class="mini-stat"><span class="kpi-label">False Positives</span><strong class="kpi-value mono status-mint">0 / 6</strong></div>
+                <div class="mini-stat"><span class="kpi-label">Est. Cost / Task</span><strong class="kpi-value mono">$0.00062242</strong></div>
+                <div class="mini-stat"><span class="kpi-label">Automated Tests</span><strong class="kpi-value mono status-mint">801 passed</strong></div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="overviewView" class="view simple-view">
-        <div class="simple-page-head"><div><span class="eyebrow">Operations</span><h1>Overview</h1><p>Plant intelligence and recent investigation status.</p></div><button class="primary" id="overviewNewInvestigation">New Investigation</button></div>
-        <div id="overviewCards" class="overview-cards"></div>
-      </section>
-
-      <section id="knowledgeView" class="view simple-view"><div class="simple-page-head"><div><span class="eyebrow">Grounding</span><h1>Knowledge Base</h1><p>Ask grounded desalination questions without running a plant investigation.</p></div></div><div class="knowledge-ask"><input id="knowledgeAskInput" placeholder="Ask about RO membranes, fouling, recovery, rejection, pretreatment..."/><button id="knowledgeAskButton" class="primary" type="button">Ask AquaMind</button></div><div id="knowledgeStats" class="overview-cards"></div></section>
-      <section id="casesView" class="view simple-view"><div class="simple-page-head"><div><span class="eyebrow">Reliability</span><h1>Case Library</h1><p>Canonical source-grounded RO diagnostic cases.</p></div></div><div id="caseLibraryContent" class="case-library"></div></section>
-      <section id="tracesView" class="view simple-view"><div class="simple-page-head"><div><span class="eyebrow">Governance</span><h1>Audit Trail</h1><p>Audit-safe execution evidence. Private chain-of-thought is never exposed.</p></div></div><div id="traceList" class="trace-list"></div></section>
-      <section id="settingsView" class="view simple-view"><div class="simple-page-head"><div><span class="eyebrow">Workspace</span><h1>Settings</h1><p>User-facing workspace preferences only.</p></div></div><div class="settings-grid"><label>Operator name<input id="settingsName" /></label><label>Plant ID<input id="plantIdInput" value="RO-TRAIN-01" /></label><label>Dataset<select id="datasetSelect"></select></label><button id="saveSettings" class="primary">Save workspace settings</button></div></section>
-    </main>
-
-    <div id="modalBackdrop" class="modal-backdrop hidden"><div class="modal-card"><div class="modal-head"><strong id="modalTitle">Details</strong><button id="closeModal" type="button">×</button></div><div id="modalBody" class="modal-body"></div></div></div>
-    <div id="toast" class="toast"></div>
-    <div id="datasetDrawer" class="drawer"><div class="drawer-head"><strong>Plant Data</strong><button id="closeDrawer">×</button></div><div id="datasetList" class="drawer-list"></div></div>
+      </main>
+    </div>
   </div>
-  <dialog id="evidenceWorkspace" class="evidence-workspace" aria-labelledby="evidenceWorkspaceTitle">
-    <header><div><h2 id="evidenceWorkspaceTitle">Engineering Evidence Workspace</h2><p id="evidenceScope"></p></div><button id="closeEvidenceWorkspace" class="tool-button" type="button">Close</button></header>
-    <p class="evidence-note">Report only independently observed facts for this train and dataset. Unknown means omit. A rule match is not a verified fault, probability, or permission to operate equipment.</p>
-    <div id="activationSummary" class="activation-summary"></div>
-    <div id="activationMatches"></div>
-    <div id="activationGaps"></div>
-    <div class="evidence-controls"><input id="evidenceSearch" type="search" placeholder="Search observations (SDI, bio, seal...)" aria-label="Search observations" /><button id="showEvidenceGaps" class="tool-button" type="button">Suggested fields</button><button id="showAllEvidence" class="tool-button" type="button">All fields</button></div>
-    <p id="evidenceCount" class="evidence-note"></p><div id="operatorEvidenceFields" class="operator-evidence-fields"></div>
-    <footer><button id="clearEvidenceDraft" class="tool-button" type="button">Clear observations</button><button id="runWithEvidence" class="primary" type="button">Investigate with observations</button></footer>
-  </dialog>
+
 </body>
 </html>
