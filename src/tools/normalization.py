@@ -363,3 +363,57 @@ def normalization_context(result: dict[str, Any] | None) -> dict[str, Any]:
         "verification_required": True,
         "physical_action_authorized": False,
     }
+
+
+def assess_cip_readiness(
+    normalization: dict[str, Any] | None,
+    *,
+    sensor_health: dict[str, Any] | None = None,
+    upstream_origin_stage: str | None = None,
+    temporal_scope: str = "time_series",
+) -> dict[str, Any]:
+    """Assess advisory CIP readiness without ever authorizing automatic CIP commands.
+
+    Statuses:
+        - data_quality_blocked
+        - insufficient_evidence
+        - alternative_causes
+        - sufficient_for_review
+    """
+    if isinstance(sensor_health, dict) and sensor_health.get("healthy") is False:
+        return {
+            "status": "data_quality_blocked",
+            "reason": "Essential sensors failed physical plausibility or finiteness checks.",
+            "recommended_next_step": "Verify instrumentation and resolve sensor-health findings before CIP review.",
+            "physical_action_authorized": False,
+        }
+    if temporal_scope == "snapshot" or not isinstance(normalization, dict) or normalization.get("status") not in ("available", "partial"):
+        return {
+            "status": "insufficient_evidence",
+            "reason": "Normalized time-series evidence is unavailable or limited to a single snapshot.",
+            "recommended_next_step": "Collect a chronologically ordered baseline and operating window.",
+            "physical_action_authorized": False,
+        }
+    deltas = normalization.get("delta_pct") or {}
+    raw_d = _to_finite_float(deltas.get("permeate_flow_m3_h"))
+    norm_d = _to_finite_float(deltas.get("normalized_permeate_flow_m3_h"))
+    if raw_d is not None and norm_d is not None and raw_d <= -5.0 and abs(norm_d) <= 3.0:
+        return {
+            "status": "alternative_causes",
+            "reason": "Raw flow decline is not confirmed after normalization (likely cooling/pressure shift).",
+            "recommended_next_step": "Do not schedule CIP yet; verify feed temperature and pressure conditions.",
+            "physical_action_authorized": False,
+        }
+    if upstream_origin_stage in {"intake", "pretreatment_dmf_sdi", "cartridge_filters"}:
+        return {
+            "status": "alternative_causes",
+            "reason": f"Primary anomaly originates upstream at '{upstream_origin_stage}'.",
+            "recommended_next_step": "Inspect pretreatment, SDI 15, and cartridge filter ΔP before RO cleaning.",
+            "physical_action_authorized": False,
+        }
+    return {
+        "status": "sufficient_for_review",
+        "reason": "Normalized performance evidence supports human engineering CIP review.",
+        "recommended_next_step": "Conduct qualified RO engineer sign-off and lab verification before CIP.",
+        "physical_action_authorized": False,
+    }

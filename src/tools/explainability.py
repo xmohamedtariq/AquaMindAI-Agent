@@ -1,5 +1,10 @@
 """Explainable confidence scoring and dynamic execution trace builder.
 
+Separates three independent quality indicators:
+1. data_completeness  (0-100, share of expected signals supplied)
+2. sensor_health      (0-100, share of plausibility checks passing)
+3. diagnostic_confidence (0-100, heuristic advisory score — NOT a calibrated probability)
+
 Pure deterministic Python, zero external dependencies, read-only advisory.
 """
 
@@ -20,13 +25,15 @@ def compute_confidence_score(
     injection_blocked: bool = False,
     data_age_hours: float | None = None,
 ) -> dict[str, Any]:
-    """Compute a transparent 0-100 deterministic confidence score with deduction breakdown."""
+    """Compute a transparent 0-100 deterministic heuristic score with 3 separated indicators."""
     score = 100
     factors: list[dict[str, Any]] = []
 
     exp_f = max(1, int(expected_fields))
     prov_f = max(0, min(exp_f, int(provided_fields)))
     missing_f = exp_f - prov_f
+    data_completeness_pct = int(round((prov_f / exp_f) * 100))
+
     if missing_f > 0:
         deduction = min(45, int(round((missing_f / exp_f) * 45)))
         score -= deduction
@@ -51,6 +58,8 @@ def compute_confidence_score(
     sh_total = max(0, int(sensor_health_total))
     sh_pass = max(0, min(sh_total, int(sensor_health_passed)))
     sh_failed = sh_total - sh_pass
+    sensor_health_pct = int(round((sh_pass / sh_total) * 100)) if sh_total > 0 else 0
+
     if sh_total > 0 and sh_failed > 0:
         deduction = min(35, int(round((sh_failed / sh_total) * 35)))
         score -= deduction
@@ -158,6 +167,26 @@ def compute_confidence_score(
     return {
         "score": final_score,
         "level": level,
+        "score_type": "heuristic_not_calibrated_probability",
+        "quality_indicators": {
+            "data_completeness": {
+                "score": data_completeness_pct,
+                "provided_fields": prov_f,
+                "expected_fields": exp_f,
+            },
+            "sensor_health": {
+                "score": sensor_health_pct,
+                "passed": sh_pass,
+                "total": sh_total,
+                "evaluated": sh_total > 0,
+            },
+            "diagnostic_confidence": {
+                "score": final_score,
+                "level": level,
+                "heuristic": True,
+                "calibrated_probability": False,
+            },
+        },
         "factors": factors,
         "abstain_recommended": abstain_recommended,
         "abstention": abstention_check,

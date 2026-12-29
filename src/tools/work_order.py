@@ -27,7 +27,7 @@ def estimate_business_roi(
     saved_engineering_hours_per_year: float = 120.0,
     engineering_hourly_rate_usd: float = 45.0,
     excess_chemical_cost_usd_per_m3: float = 0.005,
-    agent_annual_cost_usd: float = 60.0,
+    agent_annual_cost_usd: float = 12_000.0,
 ) -> dict[str, Any]:
     """Estimate transparent annual operational loss reduction across all 7 RO OPEX loss pillars."""
     annual_production_m3 = max(0.0, plant_capacity_m3_day) * max(0, annual_operating_days)
