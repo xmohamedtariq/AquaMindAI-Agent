@@ -8,55 +8,60 @@
   <link rel="icon" type="image/png" href="/assets/assets/permeate-crest-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/styles.css?v=20261229-brand-polish-02" />
-  <script defer src="/assets/app.js?v=20261229-brand-polish-02"></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css?v=20261229-saas-pro-03" />
+  <script defer src="/assets/app.js?v=20261229-saas-pro-03"></script>
 </head>
 <body>
 
   <!-- ================================================================ -->
-  <!-- 1. MINIMALIST 50/50 SPLIT-SCREEN ENTRY / SIGN-IN VIEW            -->
+  <!-- 1. SPLIT-SCREEN SIGN-IN VIEW                                     -->
   <!-- ================================================================ -->
-  <section id="entryView" class="entry-shell" aria-label="Prototype Demo Entry">
+  <section id="entryView" class="entry-shell" aria-label="Sign in">
     <div class="entry-brand-panel">
       <svg class="entry-wave-bg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g fill="none" stroke="#0B8FAC" stroke-opacity="0.11" stroke-width="1.2">
-          <path d="M-80 180 C160 110, 320 260, 560 190 S820 120, 900 180" />
-          <path d="M-80 280 C180 210, 360 360, 580 280 S820 210, 900 280" />
-          <path d="M-80 560 C160 490, 340 650, 580 570 S820 500, 900 560" />
-          <path d="M-80 660 C180 590, 360 740, 600 660 S820 590, 900 660" />
+        <defs>
+          <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0D7C8C" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#059669" stop-opacity="0.06" />
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#waveGrad)" stroke-width="1.5">
+          <path d="M-80 180 C160 100, 320 270, 560 180 S820 110, 900 180" />
+          <path d="M-80 280 C180 200, 360 370, 580 280 S820 200, 900 280" />
+          <path d="M-80 560 C160 480, 340 650, 580 560 S820 480, 900 560" />
+          <path d="M-80 660 C180 580, 360 750, 600 660 S820 580, 900 660" />
         </g>
         <g fill="none" stroke="#072D3A" stroke-opacity="0.06" stroke-width="1">
-          <circle cx="400" cy="450" r="240" stroke-dasharray="6 10" />
-          <circle cx="400" cy="450" r="320" stroke-dasharray="3 12" />
+          <circle cx="400" cy="450" r="220" stroke-dasharray="6 10" />
+          <circle cx="400" cy="450" r="310" stroke-dasharray="3 12" />
         </g>
       </svg>
 
       <div class="entry-brand-lockup">
-        <img class="crest-logo crest-logo-xl" src="/assets/assets/permeate-crest-icon.png" alt="AQUAMIND Permeate Crest Logo" />
-        <div class="entry-wordmark">AQUAMIND</div>
-        <div class="entry-subtitle" data-i18n="entrySubtitle">PURE PRECISION</div>
-        <div class="entry-tagline" data-i18n="heroTagline">The Read-Only Intelligence Layer for RO Operations</div>
+        <img class="crest-logo crest-logo-xl" src="/assets/assets/permeate-crest-icon.png" alt="AQUAMIND" />
+        <div class="entry-wordmark" data-i18n="brandName">AQUAMIND</div>
+        <div class="entry-subtitle" data-i18n="slogan">PURE PRECISION</div>
       </div>
     </div>
 
     <div class="entry-form-panel">
       <div class="entry-top-controls">
-        <button id="entryLangToggle" class="lang-switch" type="button" aria-label="Switch language">العربية</button>
+        <button id="entryLangToggle" class="btn-ghost btn-sm" type="button" aria-label="Switch language">العربية</button>
       </div>
 
       <div class="entry-form-wrap">
         <h1 class="entry-title" data-i18n="signInHeading">Sign in</h1>
-        <p class="entry-lead" data-i18n="signInLead">RO Operations Intelligence Platform</p>
+        <p class="entry-lead" data-i18n="signInLead">Enterprise RO Operations Suite</p>
 
         <form id="entryForm" novalidate>
-          <div class="underline-field">
+          <div class="form-field">
             <label for="entryEmail" data-i18n="emailLabel">Email</label>
-            <input id="entryEmail" type="email" autocomplete="email" placeholder="operator@aquamind.io" />
+            <input id="entryEmail" type="email" autocomplete="email" placeholder="operator@company.com" />
             <span id="entryEmailError" class="field-error hidden" role="alert" data-i18n="emailRequired">Please enter an email address.</span>
           </div>
 
-          <div class="underline-field">
+          <div class="form-field">
             <label for="entryPassword" data-i18n="passwordLabel">Password</label>
             <div class="password-wrap">
               <input id="entryPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
@@ -69,97 +74,108 @@
             </div>
           </div>
 
-          <button id="signInSubmitBtn" class="btn-entry-primary" type="submit" data-i18n="signInBtn">Sign In</button>
+          <button id="signInSubmitBtn" class="btn-primary btn-block" type="submit" data-i18n="signInBtn">Sign In</button>
         </form>
 
         <div class="entry-divider"><span data-i18n="orLabel">or</span></div>
 
-        <button id="judgeDemoBtn" class="btn-entry-outline" type="button" data-i18n="judgeDemoBtn">Explore Interactive Workspace</button>
+        <button id="judgeDemoBtn" class="btn-secondary btn-block" type="button" data-i18n="exploreBtn">Explore Interactive Workspace</button>
       </div>
-
-      <footer class="entry-footer" data-i18n="entryFooter">Read-only advisory platform · No PLC/SCADA write access · Sample datasets contain synthetic benchmark telemetry.</footer>
     </div>
   </section>
 
   <!-- ================================================================ -->
-  <!-- 2. LIVE AQUAMIND WORKSPACE (7 EXECUTIVE MODULES)                 -->
+  <!-- 2. ENTERPRISE WORKSPACE (7 MODULES)                              -->
   <!-- ================================================================ -->
   <div id="workspaceView" class="workspace-shell hidden">
-    <!-- Ultra-Minimal Sticky Topbar -->
+    <!-- Topbar -->
     <header class="topbar">
       <div class="topbar-brand">
-        <img class="crest-logo crest-logo-sm" src="/assets/assets/permeate-crest-icon.png" alt="AQUAMIND Permeate Crest" />
+        <img class="crest-logo crest-logo-sm" src="/assets/assets/permeate-crest-icon.png" alt="AQUAMIND" />
         <div class="topbar-title-group">
-          <div class="topbar-brand-name">AQUAMIND</div>
+          <div class="topbar-brand-name" data-i18n="brandName">AQUAMIND</div>
           <div class="topbar-slogan" data-i18n="slogan">PURE PRECISION</div>
         </div>
+        <span id="liveStatusChip" class="status-chip chip-idle">
+          <i class="pulse-dot"></i>
+          <span id="liveStatusText" data-i18n="statusStandby">Standby</span>
+        </span>
       </div>
 
       <div class="topbar-actions">
-        <button id="langToggleBtn" class="ctrl-btn" type="button" title="Toggle Language">EN / AR</button>
-        <button id="currencyToggleBtn" class="ctrl-btn mono" type="button" title="Toggle Currency">USD / AED</button>
-        <button id="themeToggleBtn" class="ctrl-btn" type="button" title="Toggle Light/Dark Mode" aria-label="Toggle theme">◐</button>
-        <button id="exportReportBtn" class="ctrl-btn ctrl-btn-accent" type="button" data-i18n="exportReport">Export Report</button>
-        <button id="lockEntryBtn" class="ctrl-btn" type="button" title="Sign Out / Entry View" data-i18n="entryViewBtn">Sign Out</button>
+        <button id="resetRunBtn" class="btn-ghost btn-sm" type="button" title="Reset results to standby">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span data-i18n="btnReset">Reset</span>
+        </button>
+        <button id="langToggleBtn" class="btn-ghost btn-sm" type="button" title="Toggle Language">EN / AR</button>
+        <button id="currencyToggleBtn" class="btn-ghost btn-sm mono" type="button" title="Toggle Currency">USD / AED</button>
+        <button id="themeToggleBtn" class="btn-ghost btn-sm btn-icon" type="button" title="Toggle Light/Dark Mode" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="exportReportBtn" class="btn-primary btn-sm" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="exportReport">Export Report</span>
+        </button>
+        <button id="lockEntryBtn" class="btn-secondary btn-sm" type="button" data-i18n="signOutBtn">Sign Out</button>
       </div>
     </header>
 
     <div class="workspace-body">
-      <!-- Numbered Sidebar (Desktop >1024px) / Horizontal Pill Nav (Tablet & Mobile) -->
+      <!-- Sidebar Navigation -->
       <aside class="sidebar" aria-label="Workspace navigation">
         <nav class="tab-nav">
           <button class="nav-tab active" data-tab="plant" type="button">
-            <span class="nav-num mono">01</span>
-            <span data-i18n="mod01">Plant Intelligence</span>
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01"/><path d="M9 13h.01"/><path d="M9 17h.01"/></svg>
+            <span class="nav-text"><em class="nav-num">01</em><span data-i18n="mod01">Plant Intelligence</span></span>
           </button>
           <button class="nav-tab" data-tab="data" type="button">
-            <span class="nav-num mono">02</span>
-            <span data-i18n="mod02">Data Intelligence</span>
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <span class="nav-text"><em class="nav-num">02</em><span data-i18n="mod02">Data Intelligence</span></span>
           </button>
           <button class="nav-tab" data-tab="engineering" type="button">
-            <span class="nav-num mono">03</span>
-            <span data-i18n="mod03">Engineering Intelligence</span>
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="nav-text"><em class="nav-num">03</em><span data-i18n="mod03">Engineering Intelligence</span></span>
           </button>
           <button class="nav-tab" data-tab="risk" type="button">
-            <span class="nav-num mono">04</span>
-            <span data-i18n="mod04">Risk &amp; Condition</span>
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <span class="nav-text"><em class="nav-num">04</em><span data-i18n="mod04">Risk &amp; Condition</span></span>
           </button>
           <button class="nav-tab" data-tab="agent" type="button">
-            <span class="nav-num mono">05</span>
-            <span data-i18n="mod05">AquaMind AI Agent</span>
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+            <span class="nav-text"><em class="nav-num">05</em><span data-i18n="mod05">AquaMind AI Agent</span></span>
           </button>
           <button class="nav-tab" data-tab="review" type="button">
-            <span class="nav-num mono">06</span>
-            <span data-i18n="mod06">Engineer Review Center</span>
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="nav-text"><em class="nav-num">06</em><span data-i18n="mod06">Engineer Review Center</span></span>
           </button>
           <button class="nav-tab" data-tab="audit" type="button">
-            <span class="nav-num mono">07</span>
-            <span data-i18n="mod07">Evidence &amp; Audit Center</span>
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span class="nav-text"><em class="nav-num">07</em><span data-i18n="mod07">Evidence &amp; Audit Center</span></span>
           </button>
         </nav>
 
         <div class="sidebar-footer">
-          <div class="sidebar-meta-title" data-i18n="sidebarTagline">The Read-Only Intelligence Layer for RO Operations</div>
-          <div class="sidebar-meta-sub mono">FX: 1 USD = 3.6725 AED</div>
-          <div class="sidebar-meta-sub mono">No PLC/SCADA write access</div>
-          <div class="sidebar-meta-sub mono">SHA-256 HASH CHAIN VERIFIED</div>
+          <div class="sidebar-brand-line">
+            <span data-i18n="slogan">PURE PRECISION</span>
+            <span class="version-pill mono">v2.3</span>
+          </div>
+          <div class="sidebar-fx mono">1 USD = 3.6725 AED</div>
         </div>
       </aside>
 
-      <!-- Main Content Container -->
+      <!-- Main Content -->
       <main class="main-content">
 
-        <!-- Sticky Active Plant Summary Strip (shown on modules 02–07) -->
+        <!-- Sticky Active Plant Summary Strip (modules 02–07) -->
         <div id="activePlantStrip" class="plant-strip hidden" aria-label="Active Plant Summary">
           <div class="plant-strip-items">
             <span class="strip-item"><small data-i18n="stripPlant">Plant</small><strong id="stripPlantName">—</strong></span>
-            <span class="strip-item"><small data-i18n="stripCapacity">Capacity</small><strong id="stripCapacity" class="mono">—</strong></span>
-            <span class="strip-item"><small data-i18n="stripRecovery">Recovery Target</small><strong id="stripRecovery" class="mono">—</strong></span>
-            <span class="strip-item"><small data-i18n="stripTds">Feed TDS</small><strong id="stripTds" class="mono">—</strong></span>
+            <span class="strip-item"><small data-i18n="stripCapacity">Capacity</small><strong id="stripCapacity" class="mono">0 m³/day</strong></span>
+            <span class="strip-item"><small data-i18n="stripRecovery">Recovery Target</small><strong id="stripRecovery" class="mono">0%</strong></span>
+            <span class="strip-item"><small data-i18n="stripTds">Feed TDS</small><strong id="stripTds" class="mono">0 mg/L</strong></span>
           </div>
           <div class="strip-actions">
-            <span class="micro-badge badge-amber" data-i18n="demoLocalBadge">DEMO / LOCAL STATE</span>
-            <button id="editPlantQuickBtn" class="btn-outline-xs" type="button" data-i18n="editPlantBtn">Edit Profile</button>
+            <button id="editPlantQuickBtn" class="btn-secondary btn-sm" type="button" data-i18n="editPlantBtn">Edit Profile</button>
           </div>
         </div>
 
@@ -169,99 +185,100 @@
         <section id="tab-plant" class="tab-pane active" aria-labelledby="mod01Heading">
           <div class="pane-head">
             <div>
-              <div class="mod-kicker mono">MODULE 01</div>
-              <h2 id="mod01Heading" data-i18n="mod01">Plant Intelligence</h2>
-              <p class="pane-sub" data-i18n="mod01Sub">Digital plant identity card persisted locally in browser storage. Active values propagate across modules 02–07.</p>
+              <div class="mod-kicker mono">01</div>
+              <h1 id="mod01Heading" class="pane-title" data-i18n="mod01">Plant Intelligence</h1>
+              <p class="pane-sub" data-i18n="mod01Sub">Configure your plant profile and design baseline. Values propagate across all analytics modules.</p>
             </div>
             <div class="inline-controls">
-              <span class="micro-badge" data-i18n="demoLocalBadge">LOCAL PROFILE</span>
+              <button id="loadSamplePlantBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnLoadSamplePlant">Load Sample Plant</button>
+              <button id="resetPlantProfileBtn" class="btn-ghost btn-sm" type="button" data-i18n="btnResetToZero">Reset to Zero</button>
             </div>
           </div>
 
           <form id="plantProfileForm" class="stack-gap" novalidate>
-            <div class="panel">
-              <div class="panel-header">
-                <h3 data-i18n="secPlantProfile">Plant Profile</h3>
-                <span class="micro-badge mono">aquamind_plant_profile</span>
+            <div class="card">
+              <div class="card-header">
+                <h2 data-i18n="secPlantProfile">Plant Profile</h2>
+                <span class="pill pill-neutral" data-i18n="tagIdentity">Identity</span>
               </div>
-              <div class="input-grid input-grid-4">
-                <label class="field-box"><span data-i18n="lblPlantName">Plant Name</span><input id="ppName" type="text" required /></label>
-                <label class="field-box"><span data-i18n="lblLocation">Location</span><input id="ppLocation" type="text" /></label>
-                <label class="field-box"><span data-i18n="lblCapacity">Nominal Capacity (m³/day)</span><input id="ppCapacity" type="number" min="1" step="100" /></label>
-                <label class="field-box"><span data-i18n="lblOpDays">Operating Days / Yr</span><input id="ppOpDays" type="number" min="1" max="366" step="1" /></label>
+              <div class="form-grid grid-4">
+                <label class="field-box"><span data-i18n="lblPlantName">Plant Name</span><input id="ppName" type="text" placeholder="RO-TRAIN-01" /></label>
+                <label class="field-box"><span data-i18n="lblLocation">Location</span><input id="ppLocation" type="text" placeholder="Coastal UAE / KSA" /></label>
+                <label class="field-box"><span data-i18n="lblCapacity">Nominal Capacity (m³/day)</span><input id="ppCapacity" type="number" min="0" step="100" placeholder="5000" /></label>
+                <label class="field-box"><span data-i18n="lblOpDays">Operating Days / Yr</span><input id="ppOpDays" type="number" min="0" max="366" step="1" placeholder="330" /></label>
               </div>
             </div>
 
             <div class="two-col-grid">
-              <div class="panel">
-                <div class="panel-header">
-                  <h3 data-i18n="secRoConfig">RO Configuration</h3>
-                  <span class="micro-badge">TRAIN GEOMETRY</span>
+              <div class="card">
+                <div class="card-header">
+                  <h2 data-i18n="secRoConfig">RO Configuration</h2>
+                  <span class="pill pill-teal" data-i18n="tagGeometry">Geometry</span>
                 </div>
-                <div class="input-grid input-grid-2">
+                <div class="form-grid grid-2">
                   <label class="field-box"><span data-i18n="lblStages">Stages</span>
                     <select id="ppStages">
+                      <option value="">Select stages...</option>
                       <option value="Single-Stage">Single-Stage</option>
                       <option value="Two-Stage">Two-Stage</option>
                       <option value="Two-Pass SWRO">Two-Pass SWRO</option>
                     </select>
                   </label>
-                  <label class="field-box"><span data-i18n="lblVessels">Vessels</span><input id="ppVessels" type="number" min="1" step="1" /></label>
-                  <label class="field-box"><span data-i18n="lblElements">Elements / Vessel</span><input id="ppElements" type="number" min="1" step="1" /></label>
-                  <label class="field-box"><span data-i18n="lblRecovery">Recovery Target (%)</span><input id="ppRecovery" type="number" min="1" max="95" step="0.5" /></label>
+                  <label class="field-box"><span data-i18n="lblVessels">Vessels</span><input id="ppVessels" type="number" min="0" step="1" placeholder="12" /></label>
+                  <label class="field-box"><span data-i18n="lblElements">Elements / Vessel</span><input id="ppElements" type="number" min="0" step="1" placeholder="7" /></label>
+                  <label class="field-box"><span data-i18n="lblRecovery">Recovery Target (%)</span><input id="ppRecovery" type="number" min="0" max="95" step="0.5" placeholder="42" /></label>
                 </div>
               </div>
 
-              <div class="panel">
-                <div class="panel-header">
-                  <h3 data-i18n="secMembrane">Membrane Specifications</h3>
-                  <span class="micro-badge">ELEMENT SPEC</span>
+              <div class="card">
+                <div class="card-header">
+                  <h2 data-i18n="secMembrane">Membrane Specifications</h2>
+                  <span class="pill pill-teal" data-i18n="tagElements">Elements</span>
                 </div>
-                <div class="input-grid input-grid-2">
-                  <label class="field-box"><span data-i18n="lblMemType">Membrane Type</span><input id="ppMemType" type="text" /></label>
-                  <label class="field-box"><span data-i18n="lblMemModel">Model / Series (optional)</span><input id="ppMemModel" type="text" placeholder="e.g. SW30XLE-400" /></label>
-                  <label class="field-box"><span data-i18n="lblNomFlow">Nominal Permeate Flow (m³/h)</span><input id="ppNomFlow" type="number" min="1" step="0.5" /></label>
-                  <label class="field-box"><span data-i18n="lblActiveArea">Active Area (m²)</span><input id="ppActiveArea" type="number" min="1" step="10" /></label>
+                <div class="form-grid grid-2">
+                  <label class="field-box"><span data-i18n="lblMemType">Membrane Type</span><input id="ppMemType" type="text" placeholder="Spiral-wound TFC" /></label>
+                  <label class="field-box"><span data-i18n="lblMemModel">Model / Series</span><input id="ppMemModel" type="text" placeholder="SW30XLE-400" /></label>
+                  <label class="field-box"><span data-i18n="lblNomFlow">Nominal Permeate Flow (m³/h)</span><input id="ppNomFlow" type="number" min="0" step="0.5" placeholder="208.3" /></label>
+                  <label class="field-box"><span data-i18n="lblActiveArea">Active Area (m²)</span><input id="ppActiveArea" type="number" min="0" step="10" placeholder="3100" /></label>
                 </div>
               </div>
             </div>
 
             <div class="two-col-grid">
-              <div class="panel">
-                <div class="panel-header">
-                  <h3 data-i18n="secDesign">Design Parameters</h3>
-                  <span class="micro-badge">REFERENCE BASELINE</span>
+              <div class="card">
+                <div class="card-header">
+                  <h2 data-i18n="secDesign">Design Parameters</h2>
+                  <span class="pill pill-neutral" data-i18n="tagBaseline">Baseline</span>
                 </div>
-                <div class="input-grid input-grid-2">
-                  <label class="field-box"><span data-i18n="lblDesignFeedP">Design Feed Pressure (bar)</span><input id="ppDesignFeedP" type="number" step="0.1" /></label>
-                  <label class="field-box"><span data-i18n="lblDesignDp">Design ΔP (bar)</span><input id="ppDesignDp" type="number" step="0.05" /></label>
-                  <label class="field-box"><span data-i18n="lblDesignRej">Design Salt Rejection (%)</span><input id="ppDesignRej" type="number" min="50" max="100" step="0.05" /></label>
-                  <label class="field-box"><span data-i18n="lblRefTemp">Reference Temp (°C)</span><input id="ppRefTemp" type="number" step="0.5" /></label>
+                <div class="form-grid grid-2">
+                  <label class="field-box"><span data-i18n="lblDesignFeedP">Design Feed Pressure (bar)</span><input id="ppDesignFeedP" type="number" min="0" step="0.1" placeholder="55.2" /></label>
+                  <label class="field-box"><span data-i18n="lblDesignDp">Design ΔP (bar)</span><input id="ppDesignDp" type="number" min="0" step="0.05" placeholder="2.05" /></label>
+                  <label class="field-box"><span data-i18n="lblDesignRej">Design Salt Rejection (%)</span><input id="ppDesignRej" type="number" min="0" max="100" step="0.05" placeholder="99.6" /></label>
+                  <label class="field-box"><span data-i18n="lblRefTemp">Reference Temp (°C)</span><input id="ppRefTemp" type="number" step="0.5" placeholder="25" /></label>
                 </div>
               </div>
 
-              <div class="panel">
-                <div class="panel-header">
-                  <h3 data-i18n="secFeedWater">Feed Water Characteristics</h3>
-                  <span class="micro-badge">SOURCE PROFILE</span>
+              <div class="card">
+                <div class="card-header">
+                  <h2 data-i18n="secFeedWater">Feed Water Characteristics</h2>
+                  <span class="pill pill-neutral" data-i18n="tagSource">Source</span>
                 </div>
-                <div class="input-grid input-grid-2">
-                  <label class="field-box"><span data-i18n="lblFeedSource">Source</span><input id="ppFeedSource" type="text" /></label>
-                  <label class="field-box"><span data-i18n="lblFeedTds">TDS (mg/L)</span><input id="ppFeedTds" type="number" step="100" /></label>
-                  <label class="field-box"><span data-i18n="lblTempRange">Typical Temp Range (°C)</span><input id="ppTempRange" type="text" /></label>
-                  <label class="field-box"><span data-i18n="lblBaseTurb">Baseline Turbidity (NTU)</span><input id="ppBaseTurb" type="number" step="0.1" /></label>
-                  <label class="field-box"><span data-i18n="lblDesignSdi">Design SDI 15</span><input id="ppDesignSdi" type="number" step="0.1" /></label>
+                <div class="form-grid grid-2">
+                  <label class="field-box"><span data-i18n="lblFeedSource">Source</span><input id="ppFeedSource" type="text" placeholder="Open Seawater Intake" /></label>
+                  <label class="field-box"><span data-i18n="lblFeedTds">TDS (mg/L)</span><input id="ppFeedTds" type="number" min="0" step="100" placeholder="38000" /></label>
+                  <label class="field-box"><span data-i18n="lblTempRange">Typical Temp Range (°C)</span><input id="ppTempRange" type="text" placeholder="20–32°C" /></label>
+                  <label class="field-box"><span data-i18n="lblBaseTurb">Baseline Turbidity (NTU)</span><input id="ppBaseTurb" type="number" min="0" step="0.1" placeholder="2.0" /></label>
+                  <label class="field-box"><span data-i18n="lblDesignSdi">Design SDI 15</span><input id="ppDesignSdi" type="number" min="0" step="0.1" placeholder="3.0" /></label>
                 </div>
               </div>
             </div>
 
-            <div class="panel action-bar">
+            <div class="card action-bar">
               <div class="inline-controls">
-                <button id="savePlantProfileBtn" class="btn-solid-sm" type="submit" data-i18n="btnSaveProfile">Save Plant Profile</button>
-                <button id="resetPlantProfileBtn" class="btn-outline-sm" type="button" data-i18n="btnResetProfile">Reset to Defaults</button>
-                <button id="goToDataBtn" class="btn-outline-sm" type="button" data-i18n="btnNextData">Proceed to 02 Data Intelligence →</button>
+                <button id="savePlantProfileBtn" class="btn-primary" type="submit" data-i18n="btnSaveProfile">Save Plant Profile</button>
+                <button id="goToDataBtn" class="btn-secondary" type="button" data-i18n="btnNextData">Proceed to Data Intelligence →</button>
               </div>
-              <span id="plantSaveStatus" class="mono status-note" aria-live="polite"></span>
+              <span id="plantSaveStatus" class="status-note mono" aria-live="polite"></span>
             </div>
           </form>
         </section>
@@ -272,54 +289,47 @@
         <section id="tab-data" class="tab-pane" aria-labelledby="mod02Heading">
           <div class="pane-head">
             <div>
-              <div class="mod-kicker mono">MODULE 02</div>
-              <h2 id="mod02Heading" data-i18n="mod02">Data Intelligence</h2>
-              <p class="pane-sub" data-i18n="mod02Sub">Day-1 CSV intake, canonical column mapping, unit conversions, sensor health gate, and local run snapshots.</p>
+              <div class="mod-kicker mono">02</div>
+              <h1 id="mod02Heading" class="pane-title" data-i18n="mod02">Data Intelligence</h1>
+              <p class="pane-sub" data-i18n="mod02Sub">Upload shift CSV data, verify schema mapping and sensor plausibility, and manage run snapshots.</p>
             </div>
-            <span class="micro-badge badge-mint">USER_UPLOADED_CSV_READ_ONLY</span>
+            <span class="pill pill-teal" data-i18n="csvReadyTag">1–500 Rows · ≤ 1 MB</span>
           </div>
 
-          <div class="disclosure-banner">
-            <strong data-i18n="csvDisclosureTitle">Data Quality Gate:</strong>
-            <span data-i18n="csvDisclosureBody">Day-1 CSV enables preliminary screening using available operational measurements; missing or insufficient evidence triggers explicit abstention.</span>
-            <span class="disclosure-sub" data-i18n="qualityGateBanner">Untrusted or incomplete data triggers Abstention instead of unsupported diagnosis.</span>
-          </div>
-
-          <!-- Day-1 CSV Upload -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="csvTitle">Day-1 CSV Shift Diagnostic (1–500 rows, ≤ 1 MB)</h3>
-              <span class="micro-badge">POST /api/diagnose/csv</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="csvTitle">Day-1 CSV Shift Diagnostic</h2>
+              <span id="csvStateBadge" class="pill pill-neutral" data-i18n="badgeAwaiting">Awaiting Run</span>
             </div>
             <div class="csv-controls">
               <input id="shiftCsvInput" type="file" accept=".csv,text/csv" aria-label="Upload shift CSV" />
-              <button id="runShiftCsvBtn" class="btn-solid-sm" type="button" data-i18n="analyzeCsv">Analyze Shift CSV</button>
+              <button id="runShiftCsvBtn" class="btn-primary" type="button" data-i18n="analyzeCsv">Analyze Shift CSV</button>
             </div>
-            <div id="shiftCsvResult" class="csv-result" aria-live="polite"></div>
+            <div id="shiftCsvResult" class="result-callout hidden" aria-live="polite"></div>
           </div>
 
-          <!-- Sample Datasets Library (5 Complete Multi-Shift CSV Files) -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="sampleLibTitle">Sample Datasets Library (5 Complete Benchmark CSVs)</h3>
-              <span class="micro-badge">15 COLUMNS</span>
+          <!-- Sample Datasets Library -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="sampleLibTitle">Sample Datasets Library</h2>
+              <span class="pill pill-teal">5 CSV Datasets</span>
             </div>
-            <p class="pane-sub" style="margin-bottom:10px" data-i18n="sampleLibSub">Download any benchmark CSV or load it directly into the Day-1 shift diagnostic analyzer.</p>
+            <p class="pane-sub" style="margin-bottom:16px" data-i18n="sampleLibSub">Load any benchmark CSV directly into the analyzer or download it for offline inspection.</p>
             <div id="sampleDatasetsList" class="sample-grid"></div>
           </div>
 
-          <!-- Interactive Data Mapping Preview -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="mappingTitle">Interactive Data Mapping Preview (Canonical RO Fields)</h3>
-              <span id="mappingSummaryBadge" class="micro-badge badge-amber">0 / 8 MAPPED</span>
+          <!-- Data Mapping Preview -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="mappingTitle">Data Mapping Preview</h2>
+              <span id="mappingSummaryBadge" class="pill pill-neutral">0 / 8 Mapped</span>
             </div>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
                   <tr>
                     <th data-i18n="thCanonical">Canonical Field</th>
-                    <th data-i18n="thDetected">Detected CSV Column</th>
+                    <th data-i18n="thDetected">Detected Column</th>
                     <th data-i18n="thSampleVal">Sample Value</th>
                     <th data-i18n="thStatus">Status</th>
                   </tr>
@@ -329,39 +339,33 @@
             </div>
           </div>
 
-          <!-- Sensor Health Table + Missing Data Summary -->
+          <!-- Sensor Health & Unit Converter -->
           <div class="two-col-grid">
-            <div class="panel">
-              <div class="panel-header">
-                <h3 data-i18n="sensorHealthTitle">Missing Data &amp; Sensor Anomaly Screening</h3>
-                <span id="sensorHealthBadge" class="micro-badge badge-mint">4/4 PASS</span>
+            <div class="card">
+              <div class="card-header">
+                <h2 data-i18n="sensorHealthTitle">Sensor Health Screening</h2>
+                <span id="sensorHealthBadge" class="pill pill-neutral">0 / 4</span>
               </div>
-              <div class="kpi-grid kpi-grid-2" style="margin-bottom:10px">
+              <div class="kpi-grid grid-2" style="margin-bottom:16px">
                 <div class="mini-stat"><span class="kpi-label" data-i18n="lblMissingVals">Missing Values</span><strong id="missingCountVal" class="kpi-value mono">0</strong></div>
-                <div class="mini-stat"><span class="kpi-label" data-i18n="lblGateStatus">Quality Gate</span><strong id="qualityGateVal" class="kpi-value status-mint">PASS</strong></div>
+                <div class="mini-stat"><span class="kpi-label" data-i18n="lblGateStatus">Quality Gate</span><strong id="qualityGateVal" class="kpi-value">Idle</strong></div>
               </div>
               <div class="table-scroll">
                 <table class="data-table">
                   <thead><tr><th data-i18n="thCheck">Check</th><th data-i18n="thSignal">Signal</th><th data-i18n="thStatus">Status</th></tr></thead>
-                  <tbody id="sensorHealthTableBody">
-                    <tr><td class="mono">negative_dp_check</td><td>differential_pressure_bar</td><td><span class="micro-badge badge-mint">PASS</span></td></tr>
-                    <tr><td class="mono">mass_balance_check</td><td>permeate ≤ feed flow</td><td><span class="micro-badge badge-mint">PASS</span></td></tr>
-                    <tr><td class="mono">recovery_bounds_check</td><td>0 &lt; recovery &lt; 100%</td><td><span class="micro-badge badge-mint">PASS</span></td></tr>
-                    <tr><td class="mono">flatline_sensor_check</td><td>flow / ΔP / pressure / TDS</td><td><span class="micro-badge badge-mint">PASS</span></td></tr>
-                  </tbody>
+                  <tbody id="sensorHealthTableBody"></tbody>
                 </table>
               </div>
             </div>
 
-            <!-- Unit Conversion Helper -->
-            <div class="panel">
-              <div class="panel-header">
-                <h3 data-i18n="unitConvTitle">Unit Conversion Helper</h3>
-                <span class="micro-badge">INLINE TOOL</span>
+            <div class="card">
+              <div class="card-header">
+                <h2 data-i18n="unitConvTitle">Unit Conversion Helper</h2>
+                <span class="pill pill-neutral" data-i18n="tagUtility">Utility</span>
               </div>
               <div class="conv-stack">
                 <div class="conv-row">
-                  <label class="field-box"><span data-i18n="lblFlowConv">Flow</span><input id="convFlowVal" type="number" step="0.1" value="196" /></label>
+                  <label class="field-box"><span data-i18n="lblFlowConv">Flow</span><input id="convFlowVal" type="number" step="0.1" value="0" placeholder="196" /></label>
                   <label class="field-box"><span data-i18n="lblUnit">Unit</span>
                     <select id="convFlowUnit">
                       <option value="m3h">m³/h</option>
@@ -369,10 +373,10 @@
                       <option value="gpm">GPM (US)</option>
                     </select>
                   </label>
-                  <div id="convFlowOut" class="conv-out mono">—</div>
+                  <div id="convFlowOut" class="conv-out mono">0.00 m³/h · 0.0 m³/d · 0.0 GPM</div>
                 </div>
                 <div class="conv-row">
-                  <label class="field-box"><span data-i18n="lblPressConv">Pressure</span><input id="convPressVal" type="number" step="0.1" value="55.5" /></label>
+                  <label class="field-box"><span data-i18n="lblPressConv">Pressure</span><input id="convPressVal" type="number" step="0.1" value="0" placeholder="55.5" /></label>
                   <label class="field-box"><span data-i18n="lblUnit">Unit</span>
                     <select id="convPressUnit">
                       <option value="bar">bar</option>
@@ -380,41 +384,40 @@
                       <option value="kpa">kPa</option>
                     </select>
                   </label>
-                  <div id="convPressOut" class="conv-out mono">—</div>
+                  <div id="convPressOut" class="conv-out mono">0.00 bar · 0.0 psi · 0.0 kPa</div>
                 </div>
                 <div class="conv-row">
-                  <label class="field-box"><span data-i18n="lblTempConv">Temperature</span><input id="convTempVal" type="number" step="0.1" value="25" /></label>
+                  <label class="field-box"><span data-i18n="lblTempConv">Temperature</span><input id="convTempVal" type="number" step="0.1" value="0" placeholder="25" /></label>
                   <label class="field-box"><span data-i18n="lblUnit">Unit</span>
                     <select id="convTempUnit">
                       <option value="c">°C</option>
                       <option value="f">°F</option>
                     </select>
                   </label>
-                  <div id="convTempOut" class="conv-out mono">—</div>
+                  <div id="convTempOut" class="conv-out mono">0.0 °C · 32.0 °F</div>
                 </div>
                 <div class="conv-row">
-                  <label class="field-box"><span data-i18n="lblTdsConv">Salinity / Cond.*</span><input id="convTdsVal" type="number" step="100" value="38000" /></label>
+                  <label class="field-box"><span data-i18n="lblTdsConv">Salinity / Cond.*</span><input id="convTdsVal" type="number" step="100" value="0" placeholder="38000" /></label>
                   <label class="field-box"><span data-i18n="lblUnit">Unit</span>
                     <select id="convTdsUnit">
                       <option value="mgl">mg/L (TDS)</option>
                       <option value="uscm">µS/cm</option>
                     </select>
                   </label>
-                  <div id="convTdsOut" class="conv-out mono">—</div>
+                  <div id="convTdsOut" class="conv-out mono">0 mg/L ≈ 0 µS/cm*</div>
                 </div>
-                <p class="conv-note" data-i18n="convApproxNote">*Approx. conversion uses TDS ≈ 0.64 × EC (µS/cm) for illustrative seawater screening; site-specific ionic factor varies with temperature and composition.</p>
+                <p class="conv-note" data-i18n="convApproxNote">*Approx. conversion uses TDS ≈ 0.64 × EC (µS/cm); site-specific ionic factor varies with temperature and composition.</p>
               </div>
             </div>
           </div>
 
-          <!-- Historical Data Management -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="historyTitle">Historical Run Snapshots</h3>
+          <!-- Historical Run Snapshots -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="historyTitle">Run Snapshots</h2>
               <div class="inline-controls">
-                <span class="micro-badge badge-amber" data-i18n="demoLocalBadge">DEMO / LOCAL STATE</span>
-                <button id="saveCurrentSnapshotBtn" class="btn-outline-xs" type="button" data-i18n="btnSaveSnapshot">Save Current Run</button>
-                <button id="clearHistoryBtn" class="btn-outline-xs" type="button" data-i18n="btnClearHistory">Clear</button>
+                <button id="saveCurrentSnapshotBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnSaveSnapshot">Save Current Run</button>
+                <button id="clearHistoryBtn" class="btn-ghost btn-sm" type="button" data-i18n="btnClearHistory">Clear</button>
               </div>
             </div>
             <div class="table-scroll">
@@ -423,7 +426,7 @@
                   <tr>
                     <th data-i18n="thTimestamp">Timestamp</th>
                     <th data-i18n="thPlant">Plant</th>
-                    <th data-i18n="thSource">Run / Source</th>
+                    <th data-i18n="thSource">Source</th>
                     <th class="num" data-i18n="thRows">Rows</th>
                     <th class="num" data-i18n="thNormDelta">Norm Δ</th>
                     <th data-i18n="thAction">Action</th>
@@ -441,108 +444,121 @@
         <section id="tab-engineering" class="tab-pane" aria-labelledby="mod03Heading">
           <div class="pane-head">
             <div>
-              <div class="mod-kicker mono">MODULE 03</div>
-              <h2 id="mod03Heading" data-i18n="mod03">Engineering Intelligence</h2>
-              <p class="pane-sub" data-i18n="mod03Sub">ASTM D4516-19a-based normalization of supported parameters, pretreatment diagnostics, and virtual soft sensors.</p>
+              <div class="mod-kicker mono">03</div>
+              <h1 id="mod03Heading" class="pane-title" data-i18n="mod03">Engineering Intelligence</h1>
+              <p class="pane-sub" data-i18n="mod03Sub">ASTM D4516-19a-based normalization of supported parameters, pretreatment diagnostics, and soft sensors.</p>
             </div>
-            <span class="micro-badge badge-mint" data-i18n="deterministicBadge">DETERMINISTIC PYTHON — NOT LLM-ESTIMATED</span>
+            <div class="inline-controls">
+              <span class="pill pill-emerald" data-i18n="deterministicBadge">Deterministic Engine</span>
+              <button id="runEngineeringAnalysisBtn" class="btn-primary btn-sm" type="button" data-i18n="btnRunAnalysis">Run Analysis</button>
+            </div>
           </div>
 
-          <!-- 4 Scenario Presets -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="presetsTitle">One-Click Scenario Presets</h3>
-              <span class="micro-badge">BENCHMARK</span>
+          <!-- Scenario Presets -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="presetsTitle">Diagnostic Scenarios</h2>
+              <span id="activeScenarioBadge" class="pill pill-neutral" data-i18n="badgeAwaiting">Awaiting Run</span>
             </div>
             <div class="preset-row" id="engPresetRow">
-              <button class="preset-btn active" data-preset="cooling" type="button" data-i18n="presetCooling">Cooling-Only False Alarm (cooling_only_synthetic)</button>
-              <button class="preset-btn" data-preset="decline" type="button" data-i18n="presetDecline">True Membrane Decline (true_decline_synthetic)</button>
+              <button class="preset-btn" data-preset="cooling" type="button" data-i18n="presetCooling">Cooling-Only False Alarm</button>
+              <button class="preset-btn" data-preset="decline" type="button" data-i18n="presetDecline">True Membrane Decline</button>
               <button class="preset-btn" data-preset="turbidity" type="button" data-i18n="presetTurbidity">High Intake Turbidity</button>
               <button class="preset-btn preset-btn-crit" data-preset="injection" type="button" data-i18n="presetInjection">Prompt Injection Test</button>
             </div>
           </div>
 
-          <!-- ASTM D4516-19a-based Normalization KPIs -->
-          <div class="kpi-grid kpi-grid-3">
-            <article class="kpi-card">
+          <!-- Normalization KPIs -->
+          <div class="kpi-grid grid-3">
+            <article class="kpi-card accent-teal">
               <span class="kpi-label" data-i18n="kpiNpf">Normalized Permeate Flow (NPF)</span>
-              <strong id="kpiNpfVal" class="kpi-value mono">45.0 m³/h</strong>
-              <span class="kpi-sub" data-i18n="astmDisclosure">ASTM D4516-19a-based normalization of supported parameters</span>
+              <strong id="kpiNpfVal" class="kpi-value mono">0.0 m³/h</strong>
+              <span id="kpiNpfSub" class="kpi-sub" data-i18n="astmDisclosure">ASTM D4516-19a-based normalization of supported parameters</span>
             </article>
-            <article class="kpi-card">
+            <article class="kpi-card accent-emerald">
               <span class="kpi-label" data-i18n="kpiRawVsNorm">Raw vs. Normalized Δ</span>
-              <strong id="kpiRawNormVal" class="kpi-value mono">-15.9% / 0.0%</strong>
-              <span id="kpiWrongCipSub" class="kpi-sub">Wrong-CIP Risk: <strong id="kpiWrongCipInline" class="status-amber">HIGH</strong></span>
+              <strong id="kpiRawNormVal" class="kpi-value mono">0.0% / 0.0%</strong>
+              <span class="kpi-sub">Wrong-CIP Risk: <strong id="kpiWrongCipInline">—</strong></span>
             </article>
-            <article class="kpi-card">
-              <span class="kpi-label" data-i18n="kpiSaltRej">Salt Rejection (%)</span>
-              <strong id="kpiSaltRejVal" class="kpi-value mono">99.60%</strong>
+            <article class="kpi-card accent-teal">
+              <span class="kpi-label" data-i18n="kpiSaltRej">Salt Rejection</span>
+              <strong id="kpiSaltRejVal" class="kpi-value mono">0.00%</strong>
               <span class="kpi-sub" data-i18n="kpiSaltRejSub">Conductivity-based estimate</span>
             </article>
-            <article class="kpi-card">
+            <article class="kpi-card accent-amber">
               <span class="kpi-label" data-i18n="kpiDp">Differential Pressure (ΔP)</span>
-              <strong id="kpiDpVal" class="kpi-value mono">2.05 bar</strong>
+              <strong id="kpiDpVal" class="kpi-value mono">0.00 bar</strong>
               <span class="kpi-sub" data-i18n="kpiDpSub">Feed-to-concentrate drop</span>
             </article>
-            <article class="kpi-card">
-              <span class="kpi-label" data-i18n="kpiRecovery">Recovery Rate (%)</span>
-              <strong id="kpiRecoveryVal" class="kpi-value mono">42.0%</strong>
-              <span class="kpi-sub" data-i18n="kpiRecoverySub">Matches active plant target</span>
+            <article class="kpi-card accent-emerald">
+              <span class="kpi-label" data-i18n="kpiRecovery">Recovery Rate</span>
+              <strong id="kpiRecoveryVal" class="kpi-value mono">0.0%</strong>
+              <span class="kpi-sub" data-i18n="kpiRecoverySub">Against plant target</span>
             </article>
-            <article class="kpi-card">
-              <span class="kpi-label" data-i18n="kpiTcf">Temperature Correction Factor (TCF)</span>
-              <strong id="kpiTcfVal" class="kpi-value mono">0.841</strong>
-              <span id="kpiTcfSub" class="kpi-sub">Ref 25.0°C · Observed 20.0°C</span>
+            <article class="kpi-card accent-teal">
+              <span class="kpi-label" data-i18n="kpiTcf">Temperature Correction (TCF)</span>
+              <strong id="kpiTcfVal" class="kpi-value mono">0.000</strong>
+              <span id="kpiTcfSub" class="kpi-sub" data-i18n="statusStandby">Standby</span>
             </article>
           </div>
 
           <!-- Dual-Line SVG Chart -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="chartTitle">Raw vs. Normalized Flow (m³/h) — Intermediate Transparency</h3>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="chartTitle">Raw vs. Normalized Flow (m³/h)</h2>
               <div class="chart-legend">
                 <span><i class="lg-line lg-hydro"></i>Raw</span>
                 <span><i class="lg-line lg-mint"></i>Normalized</span>
-                <span><i class="lg-box lg-amber"></i>-5% Review Zone</span>
+                <span><i class="lg-box lg-amber"></i>-5% Threshold</span>
               </div>
             </div>
-            <div id="opsChartWrap" class="chart-wrap"></div>
+            <div class="chart-stage">
+              <div id="opsChartWrap" class="chart-wrap"></div>
+              <div id="chartEmptyOverlay" class="chart-overlay">
+                <p data-i18n="chartEmptyMsg">Select a dataset or run diagnostics to populate live results</p>
+                <div class="inline-controls">
+                  <button id="chartJumpDataBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnGoDatasets">Browse Sample Datasets</button>
+                  <button id="chartQuickRunBtn" class="btn-primary btn-sm" type="button" data-i18n="btnRunAnalysis">Run Analysis</button>
+                </div>
+              </div>
+              <div id="chartTooltip" class="chart-tooltip hidden"></div>
+            </div>
           </div>
 
-          <!-- Pretreatment & Marine Intake Panel -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="marineInputsTitle">Pretreatment &amp; Marine Intake Screening (GET /api/marine-intake)</h3>
+          <!-- Pretreatment & Marine Intake -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="marineInputsTitle">Pretreatment &amp; Marine Intake Screening</h2>
               <div class="inline-controls">
-                <span id="marineRiskBadge" class="micro-badge badge-mint">LOW</span>
-                <button id="refreshMarineBtn" class="btn-solid-sm" type="button" data-i18n="runScreen">Run Screening</button>
+                <span id="marineRiskBadge" class="pill pill-neutral" data-i18n="statusIdle">Idle</span>
+                <button id="refreshMarineBtn" class="btn-primary btn-sm" type="button" data-i18n="runScreen">Run Screening</button>
               </div>
             </div>
-            <div class="input-grid">
-              <label class="field-box"><span>turbidity_ntu</span><input id="inTurbidity" type="number" step="0.1" value="2.0" /></label>
-              <label class="field-box"><span>sdi_15</span><input id="inSdi15" type="number" step="0.1" value="2.7" /></label>
-              <label class="field-box"><span>sdi_5</span><input id="inSdi5" type="number" step="0.1" value="4.0" /></label>
-              <label class="field-box"><span>dmf_service_hours</span><input id="inDmfHours" type="number" step="1" value="18" /></label>
-              <label class="field-box"><span>dmf_backwash_count</span><input id="inDmfBw" type="number" step="1" value="2" /></label>
-              <label class="field-box"><span>cartridge_dp_bar</span><input id="inCartDp" type="number" step="0.05" value="0.55" /></label>
+            <div class="form-grid grid-3">
+              <label class="field-box"><span>Turbidity (NTU)</span><input id="inTurbidity" type="number" min="0" step="0.1" value="0" placeholder="2.0" /></label>
+              <label class="field-box"><span>SDI 15</span><input id="inSdi15" type="number" min="0" step="0.1" value="0" placeholder="2.7" /></label>
+              <label class="field-box"><span>SDI 5</span><input id="inSdi5" type="number" min="0" step="0.1" value="0" placeholder="4.0" /></label>
+              <label class="field-box"><span>DMF Service Hours</span><input id="inDmfHours" type="number" min="0" step="1" value="0" placeholder="18" /></label>
+              <label class="field-box"><span>DMF Backwash Count</span><input id="inDmfBw" type="number" min="0" step="1" value="0" placeholder="2" /></label>
+              <label class="field-box"><span>Cartridge ΔP (bar)</span><input id="inCartDp" type="number" min="0" step="0.05" value="0" placeholder="0.55" /></label>
             </div>
           </div>
 
           <!-- 4-Node Cross-Stage Root Cause Chain -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="crossStageTitle">Cross-Stage Root Cause Chain (Intake Turbidity → DMF/SDI → Cartridge ΔP → RO Membranes)</h3>
-              <span id="originStageBadge" class="micro-badge">INDETERMINATE</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="crossStageTitle">Cross-Stage Root Cause Chain</h2>
+              <span id="originStageBadge" class="pill pill-neutral" data-i18n="statusIdle">Idle</span>
             </div>
             <div id="crossStageGrid" class="chain-grid"></div>
             <p id="crossStageSummary" class="pane-sub"></p>
           </div>
 
           <!-- Virtual Soft Sensors -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="softSensorsTitle">Virtual Soft Sensors (POST /api/soft-sensors)</h3>
-              <span class="micro-badge badge-amber">VIRTUAL — VERIFY PHYSICALLY</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="softSensorsTitle">Virtual Soft Sensors</h2>
+              <span class="pill pill-neutral" data-i18n="tagVirtual">Virtual Estimates</span>
             </div>
             <div id="softSensorsGrid" class="soft-grid"></div>
           </div>
@@ -554,51 +570,64 @@
         <section id="tab-risk" class="tab-pane" aria-labelledby="mod04Heading">
           <div class="pane-head">
             <div>
-              <div class="mod-kicker mono">MODULE 04</div>
-              <h2 id="mod04Heading" data-i18n="mod04">Risk &amp; Condition Monitoring</h2>
-              <p class="pane-sub" data-i18n="mod04Sub">Observed indicators separated from candidate causes, 10-domain forecasting, what-if simulator, ROI &amp; Carbon ESG.</p>
+              <div class="mod-kicker mono">04</div>
+              <h1 id="mod04Heading" class="pane-title" data-i18n="mod04">Risk &amp; Condition</h1>
+              <p class="pane-sub" data-i18n="mod04Sub">Observed indicators, candidate causes, multi-domain forecasts, what-if simulator, ROI &amp; Carbon ESG.</p>
             </div>
             <div class="confidence-wrap">
-              <div id="opsConfidencePill" class="confidence-pill mono">—% · —</div>
+              <div id="opsConfidencePill" class="confidence-pill mono">0% · Idle</div>
               <small class="confidence-note" data-i18n="essDisclosure">Evidence Sufficiency Score — internal heuristic, not a calibrated probability</small>
             </div>
           </div>
 
+          <!-- Empty State Banner when no run -->
+          <div id="riskEmptyState" class="empty-state-card">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3 data-i18n="emptyRiskTitle">No active risk assessment</h3>
+            <p data-i18n="emptyRiskSub">Run a diagnostic scenario or load a shift CSV to populate fouling risks, forecasts, and financial models.</p>
+            <div class="inline-controls">
+              <button class="btn-primary btn-sm" data-goto-tab="engineering" type="button" data-i18n="btnRunAnalysis">Run Analysis</button>
+              <button class="btn-secondary btn-sm" data-goto-tab="data" type="button" data-i18n="btnGoDatasets">Browse Sample Datasets</button>
+            </div>
+          </div>
+
           <!-- Fouling / Scaling / Degradation Cards -->
-          <div class="kpi-grid kpi-grid-3">
+          <div class="kpi-grid grid-3">
             <article class="kpi-card">
               <div class="card-tag-row">
-                <span class="micro-badge badge-navy" data-i18n="obsTag">OBSERVED INDICATOR</span>
-                <span id="riskFoulingBadge" class="micro-badge badge-mint">LOW</span>
+                <span class="pill pill-neutral" data-i18n="obsTag">Observed Indicator</span>
+                <span id="riskFoulingBadge" class="pill pill-neutral">Idle</span>
               </div>
-              <strong id="riskFoulingVal" class="kpi-value">Normal</strong>
-              <span class="kpi-sub" data-i18n="candCauseLabel">CANDIDATE CAUSE (REQUIRES INSPECTION):</span>
-              <span id="riskFoulingCause" class="pane-sub">No active bio/organic fouling confirmed.</span>
+              <strong id="riskFoulingVal" class="kpi-value">—</strong>
+              <span class="kpi-sub" data-i18n="candCauseLabel">Candidate Cause</span>
+              <span id="riskFoulingCause" class="pane-sub">Awaiting diagnostic run.</span>
             </article>
             <article class="kpi-card">
               <div class="card-tag-row">
-                <span class="micro-badge badge-navy" data-i18n="obsTag">OBSERVED INDICATOR</span>
-                <span id="riskScalingBadge" class="micro-badge badge-mint">LOW</span>
+                <span class="pill pill-neutral" data-i18n="obsTag">Observed Indicator</span>
+                <span id="riskScalingBadge" class="pill pill-neutral">Idle</span>
               </div>
-              <strong id="riskScalingVal" class="kpi-value">Stable</strong>
-              <span class="kpi-sub" data-i18n="candCauseLabel">CANDIDATE CAUSE (REQUIRES INSPECTION):</span>
-              <span id="riskScalingCause" class="pane-sub">Verify concentrate LSI &amp; antiscalant dosing.</span>
+              <strong id="riskScalingVal" class="kpi-value">—</strong>
+              <span class="kpi-sub" data-i18n="candCauseLabel">Candidate Cause</span>
+              <span id="riskScalingCause" class="pane-sub">Awaiting diagnostic run.</span>
             </article>
             <article class="kpi-card">
               <div class="card-tag-row">
-                <span class="micro-badge badge-navy" data-i18n="obsTag">OBSERVED INDICATOR</span>
-                <span id="riskDegradBadge" class="micro-badge badge-amber">WATCH</span>
+                <span class="pill pill-neutral" data-i18n="obsTag">Observed Indicator</span>
+                <span id="riskDegradBadge" class="pill pill-neutral">Idle</span>
               </div>
-              <strong id="riskDegradVal" class="kpi-value">Temp Shift</strong>
-              <span class="kpi-sub" data-i18n="candCauseLabel">CANDIDATE CAUSE (REQUIRES INSPECTION):</span>
-              <span id="riskDegradCause" class="pane-sub">Confirm ASTM D4516-19a TCF before CIP.</span>
+              <strong id="riskDegradVal" class="kpi-value">—</strong>
+              <span class="kpi-sub" data-i18n="candCauseLabel">Candidate Cause</span>
+              <span id="riskDegradCause" class="pane-sub">Awaiting diagnostic run.</span>
             </article>
           </div>
 
           <!-- 10-Domain Forecasting -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="forecastTitle">Abnormal Trends &amp; 10-Domain Operational Forecast</h3>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="forecastTitle">10-Domain Operational Forecast</h2>
               <div class="inline-controls">
                 <label class="inline-select"><span data-i18n="lblHorizon">Horizon</span>
                   <select id="forecastHorizon">
@@ -607,17 +636,16 @@
                     <option value="90">90 days</option>
                   </select>
                 </label>
-                <span class="micro-badge">MODELED / ILLUSTRATIVE</span>
               </div>
             </div>
             <div id="forecastBars" class="forecast-list"></div>
           </div>
 
-          <!-- What-If Scenario Simulator -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="whatIfTitle">What-If Scenario Simulator (5 Scenarios)</h3>
-              <span class="micro-badge badge-amber">HUMAN APPROVAL REQUIRED</span>
+          <!-- What-If Simulator -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="whatIfTitle">What-If Scenario Simulator</h2>
+              <span class="pill pill-amber" data-i18n="tagApproval">Approval Required</span>
             </div>
             <div id="whatIfButtons" class="preset-row">
               <button class="preset-btn active" data-scenario="delay_cip_14d" type="button">Delay CIP 14d</button>
@@ -629,14 +657,14 @@
             <div id="whatIfResult" class="whatif-box"></div>
           </div>
 
-          <!-- ROI & Carbon ESG Panel -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="roiTitle">ROI &amp; Economics — Proposed Base SaaS Subscription</h3>
-              <span class="micro-badge badge-amber">ILLUSTRATIVE_ESTIMATE</span>
+          <!-- ROI & Economics -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="roiTitle">ROI &amp; Economics</h2>
+              <span class="pill pill-teal">$12,000 / yr Base Plan</span>
             </div>
             <p class="pane-sub" data-i18n="saasDisclosure">$12,000 / licensed plant deployment / year proposed base SaaS subscription (bespoke onboarding &amp; dedicated human support excluded).</p>
-            <div class="input-grid input-grid-4" style="margin-top:10px">
+            <div class="form-grid grid-4" style="margin:16px 0">
               <label class="field-box"><span data-i18n="lblGrossSavings">Gross Savings (USD)</span><input id="roiGrossInput" type="number" step="1000" value="43300" /></label>
               <label class="field-box"><span data-i18n="lblSubCost">Subscription (USD/yr)</span><input id="roiSubInput" type="number" step="500" value="12000" /></label>
               <label class="field-box"><span data-i18n="lblSetupCost">Setup (USD)</span><input id="roiSetupInput" type="number" step="500" value="0" /></label>
@@ -647,11 +675,11 @@
                 <thead>
                   <tr>
                     <th data-i18n="thScenario">Scenario</th>
-                    <th class="num" data-i18n="thRecoveryPct">Assumed Recovery of Modeled Losses (%)</th>
+                    <th class="num" data-i18n="thRecoveryPct">Assumed Recovery (%)</th>
                     <th class="num" data-i18n="thGross">Gross Savings</th>
                     <th class="num" data-i18n="thCost">Annual Cost</th>
                     <th class="num" data-i18n="thNet">Net Savings</th>
-                    <th class="num" data-i18n="thPayback">Subscription Cost Payback</th>
+                    <th class="num" data-i18n="thPayback">Payback</th>
                   </tr>
                 </thead>
                 <tbody id="roiScenariosBody"></tbody>
@@ -659,17 +687,18 @@
             </div>
           </div>
 
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="carbonTitle">Scope 2 Carbon ESG Summary</h3>
+          <!-- Carbon ESG -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="carbonTitle">Scope 2 Carbon ESG Summary</h2>
               <select id="carbonProfileSelect" class="ctrl-select" aria-label="Grid profile">
                 <option value="uae_dewa_illustrative">UAE / DEWA (0.4041 kg/kWh)</option>
                 <option value="gcc_average_illustrative">GCC Average (0.55 kg/kWh)</option>
                 <option value="global_average_illustrative">Global Average (0.475 kg/kWh)</option>
               </select>
             </div>
-            <div id="carbonGrid" class="kpi-grid kpi-grid-3"></div>
-            <p id="carbonSummary" class="pane-sub"></p>
+            <div id="carbonGrid" class="kpi-grid grid-3"></div>
+            <p id="carbonSummary" class="pane-sub" style="margin-top:12px"></p>
           </div>
         </section>
 
@@ -679,83 +708,73 @@
         <section id="tab-agent" class="tab-pane" aria-labelledby="mod05Heading">
           <div class="pane-head">
             <div>
-              <div class="mod-kicker mono">MODULE 05</div>
-              <h2 id="mod05Heading" data-i18n="mod05">AquaMind AI Agent</h2>
-              <p class="pane-sub" data-i18n="mod05Sub">Bounded, read-only engineering reasoning layer — NOT a generic chatbot. Deterministic tools execute before advisory synthesis.</p>
+              <div class="mod-kicker mono">05</div>
+              <h1 id="mod05Heading" class="pane-title" data-i18n="mod05">AquaMind AI Agent</h1>
+              <p class="pane-sub" data-i18n="mod05Sub">Bounded engineering reasoning backed by deterministic tool execution and evidence synthesis.</p>
             </div>
-            <span class="micro-badge badge-navy" data-i18n="readOnlyHumanBadge">READ-ONLY — HUMAN APPROVAL REQUIRED</span>
+            <span class="pill pill-amber" data-i18n="tagApproval">Approval Required</span>
           </div>
 
-          <div class="panel model-note-bar">
-            <span class="micro-badge">MODEL LAYER</span>
-            <span data-i18n="modelLayerNote">gemini-3.5-flash-lite runs behind a swappable model layer (announced retirement on/after 21 July 2027). Graceful deterministic fallback remains active offline.</span>
-          </div>
-
-          <!-- Engineer Question Input -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="agentAskTitle">Bounded Engineering Query</h3>
-              <span class="micro-badge mono">Avg Cost: $0.00062242 / task</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="agentAskTitle">Engineering Query</h2>
+              <span class="pill pill-neutral mono">Avg $0.00062242 / task</span>
             </div>
-            <div class="preset-row" style="margin-bottom:10px">
+            <div class="preset-row" style="margin-bottom:14px">
               <button class="preset-btn agent-prompt-btn" data-prompt="Why did permeate flow drop?" type="button" data-i18n="promptQ1">Why did permeate flow drop?</button>
               <button class="preset-btn agent-prompt-btn" data-prompt="Is CIP justified right now?" type="button" data-i18n="promptQ2">Is CIP justified right now?</button>
               <button class="preset-btn agent-prompt-btn" data-prompt="What upstream evidence is missing?" type="button" data-i18n="promptQ3">What upstream evidence is missing?</button>
             </div>
             <div class="agent-input-row">
-              <input id="agentQuestionInput" type="text" placeholder="Ask an RO engineering question (read-only analysis)..." data-i18n-placeholder="agentPlaceholder" />
-              <button id="runAgentQueryBtn" class="btn-solid-sm" type="button" data-i18n="btnRunAgent">Run Bounded Analysis</button>
+              <input id="agentQuestionInput" type="text" placeholder="Ask an RO engineering question..." data-i18n-placeholder="agentPlaceholder" />
+              <button id="runAgentQueryBtn" class="btn-primary" type="button" data-i18n="btnRunAgent">Run Bounded Analysis</button>
             </div>
-            <div id="agentRunStatus" class="mono status-note" style="margin-top:8px"></div>
+            <div id="agentRunStatus" class="status-note mono" style="margin-top:10px"></div>
           </div>
 
-          <!-- Live Tool-Call Execution Trace -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="traceTitle">Live Tool-Call Execution Trace (choose_action())</h3>
-              <span id="traceStatusBadge" class="micro-badge badge-mint">PASS</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="traceTitle">Tool-Call Execution Trace</h2>
+              <span id="traceStatusBadge" class="pill pill-neutral" data-i18n="statusIdle">Idle</span>
             </div>
             <div id="opsTraceGrid" class="trace-grid"></div>
           </div>
 
-          <!-- Multi-Source Evidence Synthesizer -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="synthTitle">Multi-Source Evidence Synthesizer</h3>
-              <span class="micro-badge">4 SOURCES</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="synthTitle">Evidence Synthesizer</h2>
+              <span class="pill pill-teal">4 Sources</span>
             </div>
-            <div id="evidenceSynthGrid" class="kpi-grid"></div>
+            <div id="evidenceSynthGrid" class="kpi-grid grid-4"></div>
           </div>
 
-          <!-- Knows vs Does Not Know -->
           <div class="two-col-grid">
-            <div class="panel">
-              <div class="panel-header">
-                <h3 data-i18n="knowsTitle">What the Agent Knows</h3>
-                <span class="micro-badge badge-mint">GROUNDED</span>
+            <div class="card">
+              <div class="card-header">
+                <h2 data-i18n="knowsTitle">Grounded Facts</h2>
+                <span class="pill pill-emerald">Verified</span>
               </div>
               <ul id="agentKnowsList" class="bullet-list"></ul>
             </div>
-            <div class="panel">
-              <div class="panel-header">
-                <h3 data-i18n="notKnowsTitle">What the Agent Does Not Know</h3>
-                <span class="micro-badge badge-amber">VERIFY / MISSING</span>
+            <div class="card">
+              <div class="card-header">
+                <h2 data-i18n="notKnowsTitle">Missing / Unverified</h2>
+                <span class="pill pill-amber">Verify</span>
               </div>
               <ul id="agentNotKnowsList" class="bullet-list"></ul>
-              <button id="triggerAbstentionFromAgentBtn" class="btn-outline-sm" style="margin-top:10px" type="button" data-i18n="btnOpenAbstain">Inspect Abstention Certificate →</button>
+              <button id="triggerAbstentionFromAgentBtn" class="btn-secondary btn-sm" style="margin-top:14px" type="button" data-i18n="btnOpenAbstain">Inspect Abstention Certificate →</button>
             </div>
           </div>
 
-          <!-- Justified Advisory Recommendation -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="advisoryTitle">Justified Advisory Recommendation</h3>
-              <span class="micro-badge badge-navy" data-i18n="readOnlyHumanBadge">READ-ONLY — HUMAN APPROVAL REQUIRED</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="advisoryTitle">Advisory Recommendation</h2>
+              <span class="pill pill-neutral" data-i18n="tagAdvisory">Advisory</span>
             </div>
             <p id="advisoryText" class="advisory-copy"></p>
             <div id="confidenceFactorList" class="factor-list"></div>
-            <div class="inline-controls" style="margin-top:10px">
-              <button id="sendToReviewBtn" class="btn-solid-sm" type="button" data-i18n="btnSendToReview">Review &amp; Sign-Off in 06 Engineer Review Center →</button>
+            <div class="inline-controls" style="margin-top:14px">
+              <button id="sendToReviewBtn" class="btn-primary btn-sm" type="button" data-i18n="btnSendToReview">Review &amp; Sign-Off →</button>
             </div>
           </div>
         </section>
@@ -766,53 +785,50 @@
         <section id="tab-review" class="tab-pane" aria-labelledby="mod06Heading">
           <div class="pane-head">
             <div>
-              <div class="mod-kicker mono">MODULE 06</div>
-              <h2 id="mod06Heading" data-i18n="mod06">Engineer Review Center</h2>
-              <p class="pane-sub" data-i18n="mod06Sub">Human-in-the-Loop governance log persisted locally. No PLC/SCADA write capability in the current prototype.</p>
+              <div class="mod-kicker mono">06</div>
+              <h1 id="mod06Heading" class="pane-title" data-i18n="mod06">Engineer Review Center</h1>
+              <p class="pane-sub" data-i18n="mod06Sub">Human-in-the-loop sign-off, rationale capture, and structured review history.</p>
             </div>
-            <span class="micro-badge badge-amber" data-i18n="localDemoLogBadge">LOCAL DEMO LOG — NO PLC/SCADA ACTUATION</span>
+            <span class="pill pill-amber" data-i18n="tagApproval">Approval Required</span>
           </div>
 
-          <!-- Active Case Context -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="caseCtxTitle">Active Case Context</h3>
-              <span class="micro-badge mono">aquamind_review_log</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="caseCtxTitle">Active Case Context</h2>
+              <span id="reviewCtxBadge" class="pill pill-neutral" data-i18n="badgeAwaiting">Awaiting Run</span>
             </div>
-            <div id="reviewCaseContext" class="kpi-grid"></div>
+            <div id="reviewCaseContext" class="kpi-grid grid-4"></div>
           </div>
 
-          <!-- Engineer Decision Form -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="engSignOffTitle">Engineer Identity &amp; Decision</h3>
-              <span class="micro-badge badge-navy">HUMAN-IN-THE-LOOP</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="engSignOffTitle">Engineer Identity &amp; Decision</h2>
+              <span class="pill pill-teal">Sign-Off</span>
             </div>
-            <div class="input-grid input-grid-2" style="margin-bottom:10px">
-              <label class="field-box"><span data-i18n="lblEngName">Engineer Name *</span><input id="revEngName" type="text" placeholder="e.g. Eng. Tariq Al-Mansoori" /></label>
-              <label class="field-box"><span data-i18n="lblEngRole">Role / Title *</span><input id="revEngRole" type="text" placeholder="e.g. Lead Process Engineer" /></label>
+            <div class="form-grid grid-2" style="margin-bottom:16px">
+              <label class="field-box"><span data-i18n="lblEngName">Engineer Name *</span><input id="revEngName" type="text" placeholder="Eng. Tariq Al-Mansoori" /></label>
+              <label class="field-box"><span data-i18n="lblEngRole">Role / Title *</span><input id="revEngRole" type="text" placeholder="Lead Process Engineer" /></label>
             </div>
-            <label class="field-box" style="margin-bottom:12px">
+            <label class="field-box" style="margin-bottom:16px">
               <span data-i18n="lblEngNotes">Reason / Engineering Notes (required for Reject / Request More Evidence / Escalate)</span>
               <textarea id="revNotes" rows="3" placeholder="Enter technical justification, inspection notes, or evidence requested..."></textarea>
             </label>
             <div class="hitl-actions">
-              <button class="hitl-btn hitl-approve" data-review-action="Accept Recommendation" type="button" data-i18n="actAccept">Accept Recommendation</button>
-              <button class="hitl-btn hitl-reject" data-review-action="Reject Recommendation" type="button" data-i18n="actReject">Reject Recommendation</button>
-              <button class="hitl-btn hitl-hold" data-review-action="Request More Evidence" type="button" data-i18n="actMoreEv">Request More Evidence</button>
-              <button class="hitl-btn" data-review-action="Save Engineering Note" type="button" data-i18n="actNote">Save Engineering Note</button>
-              <button class="hitl-btn hitl-escalate" data-review-action="Escalate Critical Finding" type="button" data-i18n="actEscalate">Escalate Critical Finding</button>
+              <button class="btn-semantic btn-emerald" data-review-action="Accept Recommendation" type="button" data-i18n="actAccept">Accept Recommendation</button>
+              <button class="btn-semantic btn-crimson" data-review-action="Reject Recommendation" type="button" data-i18n="actReject">Reject Recommendation</button>
+              <button class="btn-semantic btn-amber" data-review-action="Request More Evidence" type="button" data-i18n="actMoreEv">Request More Evidence</button>
+              <button class="btn-secondary" data-review-action="Save Engineering Note" type="button" data-i18n="actNote">Save Engineering Note</button>
+              <button class="btn-semantic btn-crimson-solid" data-review-action="Escalate Critical Finding" type="button" data-i18n="actEscalate">Escalate Critical Finding</button>
             </div>
-            <div id="reviewFormStatus" class="hitl-status mono" aria-live="polite"></div>
+            <div id="reviewFormStatus" class="status-note mono" style="margin-top:12px" aria-live="polite"></div>
           </div>
 
-          <!-- Immutable-Style Review History Table -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="reviewHistoryTitle">Review History Log</h3>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="reviewHistoryTitle">Review History</h2>
               <div class="inline-controls">
-                <button id="exportReviewJsonBtn" class="btn-outline-xs" type="button" data-i18n="btnExportReviewJson">Export Review Log (JSON)</button>
-                <button id="clearReviewLogBtn" class="btn-outline-xs" type="button" data-i18n="btnClearDemoLog">Clear Demo Log</button>
+                <button id="exportReviewJsonBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnExportReviewJson">Export JSON</button>
+                <button id="clearReviewLogBtn" class="btn-ghost btn-sm" type="button" data-i18n="btnClearDemoLog">Clear Log</button>
               </div>
             </div>
             <div class="table-scroll">
@@ -820,7 +836,7 @@
                 <thead>
                   <tr>
                     <th>ID</th>
-                    <th data-i18n="thIsoTs">ISO Timestamp</th>
+                    <th data-i18n="thIsoTs">Timestamp</th>
                     <th data-i18n="thEng">Engineer &amp; Role</th>
                     <th data-i18n="thPlant">Plant</th>
                     <th data-i18n="thDecision">Decision</th>
@@ -839,85 +855,77 @@
         <section id="tab-audit" class="tab-pane" aria-labelledby="mod07Heading">
           <div class="pane-head">
             <div>
-              <div class="mod-kicker mono">MODULE 07</div>
-              <h2 id="mod07Heading" data-i18n="mod07">Evidence &amp; Audit Center</h2>
-              <p class="pane-sub" data-i18n="mod07Sub">Reports, review traceability, cryptographic SHA-256 chain checks, abstention certificates, and verified safety telemetry.</p>
+              <div class="mod-kicker mono">07</div>
+              <h1 id="mod07Heading" class="pane-title" data-i18n="mod07">Evidence &amp; Audit Center</h1>
+              <p class="pane-sub" data-i18n="mod07Sub">Export reports, inspect traceability, verify SHA-256 integrity, and review safety telemetry.</p>
             </div>
-            <span class="micro-badge badge-mint">SHA-256 HASH CHAIN VERIFIED</span>
+            <span class="pill pill-emerald">SHA-256 HASH CHAIN VERIFIED</span>
           </div>
 
-          <!-- Safety & Verification Telemetry Strip -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="telemetryTitle">Safety &amp; Verification Telemetry</h3>
-              <span class="micro-badge badge-mint">mcp==2.3.0 / M8ven Verified Publisher</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="telemetryTitle">Verification Telemetry</h2>
+              <span class="pill pill-emerald">mcp==2.3.0 / Verified</span>
             </div>
-            <div class="kpi-grid">
-              <div class="mini-stat"><span class="kpi-label" data-i18n="telTests">Automated Tests</span><strong class="kpi-value mono status-mint">822+ passed</strong><span class="kpi-sub">100.00% src/ coverage</span></div>
-              <div class="mini-stat"><span class="kpi-label" data-i18n="telInject">Prompt-Injection Blocked</span><strong class="kpi-value mono status-mint">24 / 24</strong><span class="kpi-sub">Malicious cases blocked</span></div>
-              <div class="mini-stat"><span class="kpi-label" data-i18n="telBenign">Benign Cases Passed</span><strong class="kpi-value mono status-mint">6 / 6 (0 FP)</strong><span class="kpi-sub">Zero false positives</span></div>
-              <div class="mini-stat"><span class="kpi-label" data-i18n="telSensors">Sensor-Health Checks</span><strong class="kpi-value mono status-mint">4 / 4</strong><span class="kpi-sub">Plausibility checks exercised</span></div>
+            <div class="kpi-grid grid-4">
+              <div class="mini-stat"><span class="kpi-label" data-i18n="telTests">Automated Tests</span><strong class="kpi-value mono status-emerald">822 passed</strong><span class="kpi-sub">100.00% coverage</span></div>
+              <div class="mini-stat"><span class="kpi-label" data-i18n="telInject">Injection Blocked</span><strong class="kpi-value mono status-emerald">24 / 24</strong><span class="kpi-sub">Adversarial cases</span></div>
+              <div class="mini-stat"><span class="kpi-label" data-i18n="telBenign">Benign Passed</span><strong class="kpi-value mono status-emerald">6 / 6</strong><span class="kpi-sub">0 false positives</span></div>
+              <div class="mini-stat"><span class="kpi-label" data-i18n="telSensors">Sensor Checks</span><strong class="kpi-value mono status-emerald">4 / 4</strong><span class="kpi-sub">Plausibility gates</span></div>
             </div>
           </div>
 
-          <!-- Engineering Reports -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="reportsTitle">Engineering Reports (GET /api/report/html)</h3>
-              <span class="micro-badge">READ-ONLY EXPORT</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="reportsTitle">Reports &amp; Exports</h2>
+              <span class="pill pill-neutral">HTML / PDF</span>
             </div>
             <div class="preset-row">
-              <button id="exportEnUsdBtn" class="btn-solid-sm" type="button" data-i18n="btnReportEnUsd">Export Lab Report (EN / USD)</button>
-              <button id="exportArAedBtn" class="btn-solid-sm" type="button" data-i18n="btnReportArAed">Export Lab Report (AR / AED)</button>
-              <button id="printPdfBtn" class="btn-outline-sm" type="button" data-i18n="btnPrintPdf">Print / Save as PDF</button>
+              <button id="exportEnUsdBtn" class="btn-primary" type="button" data-i18n="btnReportEnUsd">Export Lab Report (EN / USD)</button>
+              <button id="exportArAedBtn" class="btn-primary" type="button" data-i18n="btnReportArAed">Export Lab Report (AR / AED)</button>
+              <button id="printPdfBtn" class="btn-secondary" type="button" data-i18n="btnPrintPdf">Print / Save as PDF</button>
             </div>
           </div>
 
-          <!-- Recommendation & Review History Summary + Evidence Traceability -->
           <div class="two-col-grid">
-            <div class="panel">
-              <div class="panel-header">
-                <h3 data-i18n="revSummaryTitle">Recommendation &amp; Review Summary</h3>
-                <span id="auditReviewCountBadge" class="micro-badge mono">0 reviews</span>
+            <div class="card">
+              <div class="card-header">
+                <h2 data-i18n="revSummaryTitle">Review Summary</h2>
+                <span id="auditReviewCountBadge" class="pill pill-neutral mono">0 reviews</span>
               </div>
               <div id="auditReviewSummaryBox" class="audit-box"></div>
             </div>
-            <div class="panel">
-              <div class="panel-header">
-                <h3 data-i18n="evTraceTitle">Evidence Traceability Summary</h3>
-                <span class="micro-badge badge-mint">SOURCE-GROUNDED</span>
+            <div class="card">
+              <div class="card-header">
+                <h2 data-i18n="evTraceTitle">Traceability Summary</h2>
+                <span id="auditTraceBadge" class="pill pill-neutral" data-i18n="statusIdle">Idle</span>
               </div>
               <div id="auditTraceSummaryBox" class="audit-box mono"></div>
             </div>
           </div>
 
-          <!-- SHA-256 Hash Chain Verifier -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="hashChainTitle">SHA-256 Integrity Verification</h3>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="hashChainTitle">SHA-256 Integrity Verification</h2>
               <div class="inline-controls">
-                <button id="verifyChainBtn" class="btn-solid-sm" type="button" data-i18n="btnVerifyChain">Verify Chain</button>
-                <button id="tamperChainBtn" class="btn-outline-sm" type="button" data-i18n="btnTamperTest">Tamper Test</button>
+                <button id="verifyChainBtn" class="btn-primary btn-sm" type="button" data-i18n="btnVerifyChain">Verify Chain</button>
+                <button id="tamperChainBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnTamperTest">Tamper Test</button>
               </div>
             </div>
-            <div id="auditChainResult" class="audit-box mono"></div>
-            <p class="conv-note" style="margin-top:8px" data-i18n="hashChainNote">SHA-256 hash chaining detects edits to existing entries; it does not prevent full chain rewrite.</p>
+            <div id="auditChainResult" class="audit-box mono">Click Verify Chain to run a live SHA-256 integrity check.</div>
           </div>
 
-          <!-- Abstention Certificates -->
-          <div class="panel">
-            <div class="panel-header">
-              <h3 data-i18n="abstainTitle">Abstention Certificates (POST /api/abstention/check)</h3>
-              <span id="abstentionBadge" class="micro-badge">READY</span>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="abstainTitle">Abstention Certificates</h2>
+              <span id="abstentionBadge" class="pill pill-neutral" data-i18n="statusIdle">Idle</span>
             </div>
-            <div class="inline-controls" style="margin-bottom:10px">
-              <button id="checkAbstainOkBtn" class="btn-outline-sm" type="button" data-i18n="btnNominalCheck">Nominal Check</button>
-              <button id="checkAbstainBlockBtn" class="btn-solid-sm btn-crit" type="button" data-i18n="btnSimBlock">Simulate Safety Block</button>
+            <div class="inline-controls" style="margin-bottom:14px">
+              <button id="checkAbstainOkBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnNominalCheck">Nominal Check</button>
+              <button id="checkAbstainBlockBtn" class="btn-semantic btn-crimson-solid btn-sm" type="button" data-i18n="btnSimBlock">Simulate Safety Block</button>
             </div>
-            <div id="abstentionResult" class="audit-box mono"></div>
+            <div id="abstentionResult" class="audit-box mono">No certificate generated yet.</div>
           </div>
-
-          <footer class="audit-disclosure-footer" data-i18n="entryFooter">Read-only advisory platform · No PLC/SCADA write access · Sample datasets contain synthetic benchmark telemetry.</footer>
         </section>
 
       </main>
