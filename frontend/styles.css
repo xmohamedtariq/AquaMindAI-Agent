@@ -89,8 +89,14 @@ button { cursor: pointer; }
   gap: 12px;
 }
 
-.crest-logo-xl { width: 88px; height: 88px; }
+.crest-logo { object-fit: contain; display: block; }
+.crest-logo-xl { width: 120px; height: 120px; margin-bottom: 4px; }
 .crest-logo-sm { width: 34px; height: 34px; flex: 0 0 auto; }
+html[data-theme="dark"] .crest-logo-sm {
+  background: #FFFFFF;
+  border-radius: 50%;
+  padding: 2px;
+}
 
 .entry-wordmark {
   font-family: var(--font-head);
@@ -817,6 +823,43 @@ html[data-theme="dark"] .hitl-approve { color: #56DEC0; }
 html[data-theme="dark"] .hitl-hold { color: #F2B96D; }
 html[data-theme="dark"] .hitl-reject,
 html[data-theme="dark"] .hitl-escalate { color: #FF8E93; }
+.audit-disclosure-footer {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+/* Sample Datasets Library */
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+.sample-card {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sample-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sample-card strong { font-size: 0.84rem; line-height: 1.3; }
+.sample-card small { font-size: 0.74rem; color: var(--muted); line-height: 1.4; display: block; }
+.sample-card-file { font-size: 0.68rem; color: var(--hydro); word-break: break-all; }
+.sample-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
 @media print {
   .topbar, .sidebar, .plant-strip, .btn-solid-sm, .btn-outline-sm, .btn-outline-xs, .hitl-actions {
     display: none !important;

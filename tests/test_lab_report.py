@@ -115,6 +115,7 @@ def test_required_safety_svg_audit_and_blank_signoff_elements() -> None:
         abstention={"decision": "advisory_only"},
     )
     assert "<svg" in html
+    assert "data:image/png;base64," in html
     assert "Permeate Crest" in html
     assert "READ-ONLY ADVISORY" in html
     assert "physical_action_authorized: False" in html

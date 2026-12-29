@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#072D3A" />
-  <title>AQUAMIND | AI AGENT — PERMEATE CREST · PURE PRECISION</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23072D3A'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%230B8FAC' stroke-width='3' stroke-dasharray='32 7'/%3E%3Cpath d='M32 14 C24 25,19 31,19 38 C19 45,24.8 51,32 51 C39.2 51,45 45,45 38 C45 31,40 25,32 14 Z' fill='rgba(11,143,172,0.2)' stroke='%231FA88A' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%231FA88A'/%3E%3C/svg%3E" />
+  <title>AQUAMIND — PURE PRECISION</title>
+  <link rel="icon" type="image/png" href="/assets/assets/permeate-crest-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/styles.css?v=20261229-7mod-exec-01" />
-  <script defer src="/assets/app.js?v=20261229-7mod-exec-01"></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=20261229-brand-polish-02" />
+  <script defer src="/assets/app.js?v=20261229-brand-polish-02"></script>
 </head>
 <body>
 
@@ -33,15 +33,9 @@
       </svg>
 
       <div class="entry-brand-lockup">
-        <svg class="crest-logo crest-logo-xl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AQUAMIND Permeate Crest Logo">
-          <circle cx="32" cy="32" r="29" fill="none" stroke="#072D3A" stroke-width="2" stroke-opacity="0.28" stroke-dasharray="42 8" />
-          <circle cx="32" cy="32" r="23" fill="none" stroke="#0B8FAC" stroke-width="2.4" stroke-opacity="0.82" stroke-dasharray="32 6" />
-          <path d="M32 11 C23 24, 18 31, 18 38.5 C18 46.5, 24.3 53, 32 53 C39.7 53, 46 46.5, 46 38.5 C46 31, 41 24, 32 11 Z" fill="rgba(11,143,172,0.12)" stroke="#072D3A" stroke-width="2.2" />
-          <path d="M24 41 C27 37.5, 37 37.5, 40 41" fill="none" stroke="#0B8FAC" stroke-width="1.6" stroke-linecap="round" />
-          <circle cx="32" cy="38" r="5" fill="#1FA88A" />
-        </svg>
+        <img class="crest-logo crest-logo-xl" src="/assets/assets/permeate-crest-icon.png" alt="AQUAMIND Permeate Crest Logo" />
         <div class="entry-wordmark">AQUAMIND</div>
-        <div class="entry-subtitle" data-i18n="entrySubtitle">PERMEATE CREST · PURE PRECISION</div>
+        <div class="entry-subtitle" data-i18n="entrySubtitle">PURE PRECISION</div>
         <div class="entry-tagline" data-i18n="heroTagline">The Read-Only Intelligence Layer for RO Operations</div>
       </div>
     </div>
@@ -53,13 +47,13 @@
 
       <div class="entry-form-wrap">
         <h1 class="entry-title" data-i18n="signInHeading">Sign in</h1>
-        <p class="entry-lead" data-i18n="signInLead">Read-Only Advisory Prototype · 7-Module Executive Platform</p>
+        <p class="entry-lead" data-i18n="signInLead">RO Operations Intelligence Platform</p>
 
         <form id="entryForm" novalidate>
           <div class="underline-field">
             <label for="entryEmail" data-i18n="emailLabel">Email</label>
-            <input id="entryEmail" type="email" autocomplete="email" placeholder="operator@aquamind.demo" />
-            <span id="entryEmailError" class="field-error hidden" role="alert" data-i18n="emailRequired">Please enter a demo email address.</span>
+            <input id="entryEmail" type="email" autocomplete="email" placeholder="operator@aquamind.io" />
+            <span id="entryEmailError" class="field-error hidden" role="alert" data-i18n="emailRequired">Please enter an email address.</span>
           </div>
 
           <div class="underline-field">
@@ -80,12 +74,10 @@
 
         <div class="entry-divider"><span data-i18n="orLabel">or</span></div>
 
-        <button id="judgeDemoBtn" class="btn-entry-outline" type="button" data-i18n="judgeDemoBtn">Continue as Judge / Guest Demo</button>
-
-        <p class="entry-demo-note" data-i18n="entryDemoNote">Prototype Demo Access — authentication is for demo navigation only.</p>
+        <button id="judgeDemoBtn" class="btn-entry-outline" type="button" data-i18n="judgeDemoBtn">Explore Interactive Workspace</button>
       </div>
 
-      <footer class="entry-footer" data-i18n="entryFooter">The Read-Only Intelligence Layer for RO Operations · No PLC/SCADA write capability in the current prototype.</footer>
+      <footer class="entry-footer" data-i18n="entryFooter">Read-only advisory platform · No PLC/SCADA write access · Sample datasets contain synthetic benchmark telemetry.</footer>
     </div>
   </section>
 
@@ -93,32 +85,22 @@
   <!-- 2. LIVE AQUAMIND WORKSPACE (7 EXECUTIVE MODULES)                 -->
   <!-- ================================================================ -->
   <div id="workspaceView" class="workspace-shell hidden">
-    <!-- Sticky Topbar -->
+    <!-- Ultra-Minimal Sticky Topbar -->
     <header class="topbar">
       <div class="topbar-brand">
-        <svg class="crest-logo crest-logo-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Permeate Crest">
-          <circle cx="32" cy="32" r="29" fill="none" stroke="#072D3A" stroke-width="2.4" stroke-opacity="0.3" stroke-dasharray="42 8" />
-          <circle cx="32" cy="32" r="23" fill="none" stroke="#0B8FAC" stroke-width="2.8" stroke-dasharray="32 6" />
-          <path d="M32 11 C23 24, 18 31, 18 38.5 C18 46.5, 24.3 53, 32 53 C39.7 53, 46 46.5, 46 38.5 C46 31, 41 24, 32 11 Z" fill="rgba(11,143,172,0.14)" stroke="#072D3A" stroke-width="2.4" />
-          <circle cx="32" cy="38" r="5.5" fill="#1FA88A" />
-        </svg>
+        <img class="crest-logo crest-logo-sm" src="/assets/assets/permeate-crest-icon.png" alt="AQUAMIND Permeate Crest" />
         <div class="topbar-title-group">
-          <div class="topbar-brand-name">AQUAMIND <span class="topbar-pipe">|</span> <span class="topbar-descriptor">AI AGENT</span></div>
-          <div class="topbar-slogan" data-i18n="slogan">PERMEATE CREST · PURE PRECISION</div>
+          <div class="topbar-brand-name">AQUAMIND</div>
+          <div class="topbar-slogan" data-i18n="slogan">PURE PRECISION</div>
         </div>
       </div>
 
-      <div class="topbar-pills">
-        <span class="status-pill pill-mint" data-i18n="readOnlyPill">READ-ONLY ADVISORY</span>
-        <span class="status-pill pill-amber" data-i18n="simulatedPill">SIMULATED / DEMO DATA</span>
-      </div>
-
       <div class="topbar-actions">
-        <button id="langToggleBtn" class="ctrl-btn" type="button" title="Toggle Language">AR</button>
-        <button id="currencyToggleBtn" class="ctrl-btn mono" type="button" title="Toggle Currency">USD</button>
+        <button id="langToggleBtn" class="ctrl-btn" type="button" title="Toggle Language">EN / AR</button>
+        <button id="currencyToggleBtn" class="ctrl-btn mono" type="button" title="Toggle Currency">USD / AED</button>
         <button id="themeToggleBtn" class="ctrl-btn" type="button" title="Toggle Light/Dark Mode" aria-label="Toggle theme">◐</button>
-        <button id="exportReportBtn" class="ctrl-btn ctrl-btn-accent" type="button" data-i18n="exportReport">Export Lab Report</button>
-        <button id="lockEntryBtn" class="ctrl-btn" type="button" title="Return to Entry View" data-i18n="entryViewBtn">Entry View</button>
+        <button id="exportReportBtn" class="ctrl-btn ctrl-btn-accent" type="button" data-i18n="exportReport">Export Report</button>
+        <button id="lockEntryBtn" class="ctrl-btn" type="button" title="Sign Out / Entry View" data-i18n="entryViewBtn">Sign Out</button>
       </div>
     </header>
 
@@ -192,8 +174,7 @@
               <p class="pane-sub" data-i18n="mod01Sub">Digital plant identity card persisted locally in browser storage. Active values propagate across modules 02–07.</p>
             </div>
             <div class="inline-controls">
-              <span class="micro-badge badge-amber" data-i18n="simulatedProfileBadge">SIMULATED / DEMO PROFILE</span>
-              <span class="micro-badge badge-mint" data-i18n="demoLocalBadge">DEMO / LOCAL STATE</span>
+              <span class="micro-badge" data-i18n="demoLocalBadge">LOCAL PROFILE</span>
             </div>
           </div>
 
@@ -313,9 +294,18 @@
             <div class="csv-controls">
               <input id="shiftCsvInput" type="file" accept=".csv,text/csv" aria-label="Upload shift CSV" />
               <button id="runShiftCsvBtn" class="btn-solid-sm" type="button" data-i18n="analyzeCsv">Analyze Shift CSV</button>
-              <button id="downloadSampleCsvBtn" class="btn-outline-sm" type="button" data-i18n="downloadSampleCsv">Download Sample Shift CSV</button>
             </div>
             <div id="shiftCsvResult" class="csv-result" aria-live="polite"></div>
+          </div>
+
+          <!-- Sample Datasets Library (5 Complete Multi-Shift CSV Files) -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 data-i18n="sampleLibTitle">Sample Datasets Library (5 Complete Benchmark CSVs)</h3>
+              <span class="micro-badge">15 COLUMNS</span>
+            </div>
+            <p class="pane-sub" style="margin-bottom:10px" data-i18n="sampleLibSub">Download any benchmark CSV or load it directly into the Day-1 shift diagnostic analyzer.</p>
+            <div id="sampleDatasetsList" class="sample-grid"></div>
           </div>
 
           <!-- Interactive Data Mapping Preview -->
@@ -462,7 +452,7 @@
           <div class="panel">
             <div class="panel-header">
               <h3 data-i18n="presetsTitle">One-Click Scenario Presets</h3>
-              <span class="micro-badge">SIMULATED / ILLUSTRATIVE</span>
+              <span class="micro-badge">BENCHMARK</span>
             </div>
             <div class="preset-row" id="engPresetRow">
               <button class="preset-btn active" data-preset="cooling" type="button" data-i18n="presetCooling">Cooling-Only False Alarm (cooling_only_synthetic)</button>
@@ -926,6 +916,8 @@
             </div>
             <div id="abstentionResult" class="audit-box mono"></div>
           </div>
+
+          <footer class="audit-disclosure-footer" data-i18n="entryFooter">Read-only advisory platform · No PLC/SCADA write access · Sample datasets contain synthetic benchmark telemetry.</footer>
         </section>
 
       </main>

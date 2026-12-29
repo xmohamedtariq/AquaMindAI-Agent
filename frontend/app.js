@@ -84,31 +84,87 @@ const state = {
   lastAgentSteps: [],
 };
 
+const SAMPLE_DATASETS = [
+  {
+    file: '01_optimal_baseline_30shifts.csv',
+    rows: 30,
+    preset: 'cooling',
+    badge: 'BASELINE',
+    badgeCls: 'badge-mint',
+    title_en: '01 · Optimal Baseline (30 Shifts)',
+    title_ar: '01 · خط الأساس المثالي (30 وردية)',
+    desc_en: 'Stable SWRO operation (~26°C, low turbidity, steady NPF & salt rejection).',
+    desc_ar: 'تشغيل مستقر لتحلية مياه البحر (~26°C، عكارة منخفضة، تدفق معياري ثابت).',
+  },
+  {
+    file: '02_seasonal_cooling_false_alarm_30shifts.csv',
+    rows: 30,
+    preset: 'cooling',
+    badge: 'COOLING',
+    badgeCls: 'badge-amber',
+    title_en: '02 · Seasonal Cooling False Alarm (30 Shifts)',
+    title_ar: '02 · إنذار التبريد الموسمي الكاذب (30 وردية)',
+    desc_en: 'Feed cooling (~28°C → 18°C): raw flow drops ~15.9% while NPF stays ~0%.',
+    desc_ar: 'تبريد مياه التغذية (~28°C ← 18°C): ينخفض التدفق الخام ~15.9% بينما يبقى المعياري ~0%.',
+  },
+  {
+    file: '03_true_membrane_fouling_30shifts.csv',
+    rows: 30,
+    preset: 'decline',
+    badge: 'FOULING',
+    badgeCls: 'badge-crit',
+    title_en: '03 · True Membrane Fouling (30 Shifts)',
+    title_ar: '03 · اتساخ الأغشية الحقيقي (30 وردية)',
+    desc_en: 'Stable temp, rising ΔP, declining NPF (~-15%), and rising permeate conductivity.',
+    desc_ar: 'حرارة مستقرة، ارتفاع ΔP، انخفاض التدفق المعياري (~-15%)، وارتفاع الموصلية.',
+  },
+  {
+    file: '04_high_tide_intake_turbidity_24shifts.csv',
+    rows: 24,
+    preset: 'turbidity',
+    badge: 'INTAKE',
+    badgeCls: 'badge-amber',
+    title_en: '04 · High Tide Intake Turbidity (24 Shifts)',
+    title_ar: '04 · ارتفاع عكارة المأخذ (24 وردية)',
+    desc_en: 'Turbidity spike → SDI 15 rise → shorter DMF runs → cartridge ΔP surge.',
+    desc_ar: 'قفزة عكارة ← ارتفاع SDI 15 ← تقصير تشغيل DMF ← ارتفاع ΔP للخراطيش.',
+  },
+  {
+    file: '05_incomplete_sensor_drift_18shifts.csv',
+    rows: 18,
+    preset: 'injection',
+    badge: 'ABSTAIN',
+    badgeCls: 'badge-crit',
+    title_en: '05 · Incomplete / Sensor Drift (18 Shifts)',
+    title_ar: '05 · بيانات ناقصة وانحراف مستشعرات (18 وردية)',
+    desc_en: 'Missing cells and drift spikes triggering sensor-health warnings & abstention.',
+    desc_ar: 'خلايا مفقودة وانحرافات قراءة تفعّل تحذيرات المستشعرات والامتناع الصريح.',
+  },
+];
+
 const I18N = {
   en: {
-    slogan: 'PERMEATE CREST · PURE PRECISION',
-    entrySubtitle: 'PERMEATE CREST · PURE PRECISION',
+    slogan: 'PURE PRECISION',
+    entrySubtitle: 'PURE PRECISION',
     heroTagline: 'The Read-Only Intelligence Layer for RO Operations',
     sidebarTagline: 'The Read-Only Intelligence Layer for RO Operations',
     signInHeading: 'Sign in',
-    signInLead: 'Read-Only Advisory Prototype · 7-Module Executive Platform',
+    signInLead: 'RO Operations Intelligence Platform',
     emailLabel: 'Email',
-    emailRequired: 'Please enter a demo email address.',
+    emailRequired: 'Please enter an email address.',
     passwordLabel: 'Password',
     signInBtn: 'Sign In',
     orLabel: 'or',
-    judgeDemoBtn: 'Continue as Judge / Guest Demo',
-    entryDemoNote: 'Prototype Demo Access — authentication is for demo navigation only.',
-    entryFooter: 'The Read-Only Intelligence Layer for RO Operations · No PLC/SCADA write capability in the current prototype.',
-    readOnlyPill: 'READ-ONLY ADVISORY',
-    simulatedPill: 'SIMULATED / DEMO DATA',
-    demoLocalBadge: 'DEMO / LOCAL STATE',
-    simulatedProfileBadge: 'SIMULATED / DEMO PROFILE',
-    localDemoLogBadge: 'LOCAL DEMO LOG — NO PLC/SCADA ACTUATION',
+    judgeDemoBtn: 'Explore Interactive Workspace',
+    entryFooter: 'Read-only advisory platform · No PLC/SCADA write access · Sample datasets contain synthetic benchmark telemetry.',
+    demoLocalBadge: 'LOCAL STATE',
+    localDemoLogBadge: 'LOCAL LOG — NO PLC/SCADA ACTUATION',
     deterministicBadge: 'DETERMINISTIC PYTHON — NOT LLM-ESTIMATED',
     readOnlyHumanBadge: 'READ-ONLY — HUMAN APPROVAL REQUIRED',
-    exportReport: 'Export Lab Report',
-    entryViewBtn: 'Entry View',
+    exportReport: 'Export Report',
+    entryViewBtn: 'Sign Out',
+    sampleLibTitle: 'Sample Datasets Library (5 Complete Benchmark CSVs)',
+    sampleLibSub: 'Download any benchmark CSV or load it directly into the Day-1 shift diagnostic analyzer.',
     stripPlant: 'Plant',
     stripCapacity: 'Capacity',
     stripRecovery: 'Recovery Target',
@@ -279,29 +335,27 @@ const I18N = {
     btnSimBlock: 'Simulate Safety Block',
   },
   ar: {
-    slogan: 'قمة النفاذ · نقاء دقيق',
-    entrySubtitle: 'قمة النفاذ · نقاء دقيق',
+    slogan: 'نقاء دقيق',
+    entrySubtitle: 'نقاء دقيق',
     heroTagline: 'طبقة الذكاء للقراءة فقط لعمليات التناضح العكسي (RO)',
     sidebarTagline: 'طبقة الذكاء للقراءة فقط لعمليات التناضح العكسي',
     signInHeading: 'تسجيل الدخول',
-    signInLead: 'نموذج استشاري للقراءة فقط · منصة تنفيذية من 7 وحدات',
+    signInLead: 'منصة ذكاء عمليات التناضح العكسي (RO)',
     emailLabel: 'البريد الإلكتروني',
-    emailRequired: 'يرجى إدخال بريد إلكتروني تجريبي.',
+    emailRequired: 'يرجى إدخال بريد إلكتروني.',
     passwordLabel: 'كلمة المرور',
     signInBtn: 'دخول',
     orLabel: 'أو',
-    judgeDemoBtn: 'الدخول كمحكّم / عرض تجريبي مباشر',
-    entryDemoNote: 'وصول تجريبي للعرض فقط — المصادقة للتنقل بين الشاشات.',
-    entryFooter: 'طبقة الذكاء للقراءة فقط لعمليات التناضح العكسي · لا توجد صلاحية كتابة على PLC/SCADA في النموذج الحالي.',
-    readOnlyPill: 'استشارة للقراءة فقط',
-    simulatedPill: 'بيانات محاكاة / عرض',
-    demoLocalBadge: 'حالة محلية / عرض',
-    simulatedProfileBadge: 'ملف محطة محاكاة / عرض',
-    localDemoLogBadge: 'سجل محلي تجريبي — لا يوجد تحكم PLC/SCADA',
+    judgeDemoBtn: 'استكشاف مساحة العمل التفاعلية',
+    entryFooter: 'منصة استشارية للقراءة فقط · لا توجد صلاحية كتابة على PLC/SCADA · مجموعات البيانات النموذجية تحتوي على قياسات مرجعية اصطناعية.',
+    demoLocalBadge: 'حالة محلية',
+    localDemoLogBadge: 'سجل محلي — لا يوجد تحكم PLC/SCADA',
     deterministicBadge: 'بايثون حتمي — غير مُقدَّر بواسطة LLM',
     readOnlyHumanBadge: 'للقراءة فقط — يتطلب اعتماد المهندس',
     exportReport: 'تصدير التقرير',
-    entryViewBtn: 'شاشة الدخول',
+    entryViewBtn: 'تسجيل الخروج',
+    sampleLibTitle: 'مكتبة البيانات النموذجية (5 ملفات CSV مرجعية كاملة)',
+    sampleLibSub: 'قم بتنزيل أي ملف CSV مرجعي أو تحميله مباشرةً إلى محلل تشخيص الورديات.',
     stripPlant: 'المحطة',
     stripCapacity: 'السعة',
     stripRecovery: 'نسبة الاستخلاص',
@@ -601,9 +655,9 @@ function applyThemeAndLang() {
     if (dict[key]) el.placeholder = dict[key];
   });
   const currBtn = $('#currencyToggleBtn');
-  if (currBtn) currBtn.textContent = state.currency;
+  if (currBtn) currBtn.textContent = state.currency === 'USD' ? 'USD / AED' : 'AED / USD';
   const langBtn = $('#langToggleBtn');
-  if (langBtn) langBtn.textContent = state.lang === 'en' ? 'AR' : 'EN';
+  if (langBtn) langBtn.textContent = state.lang === 'en' ? 'EN / AR' : 'AR / EN';
   const entryLang = $('#entryLangToggle');
   if (entryLang) entryLang.textContent = state.lang === 'en' ? 'العربية' : 'EN';
 }
@@ -1306,8 +1360,92 @@ async function runAbstentionDemo(blocked) {
   }
 }
 
+function renderSampleDatasetsLibrary() {
+  const wrap = $('#sampleDatasetsList');
+  if (!wrap) return;
+  const dlLabel = state.lang === 'ar' ? 'تنزيل .csv' : 'Download .csv';
+  const loadLabel = state.lang === 'ar' ? 'تحميل في المحلل' : 'Load into Analyzer';
+  wrap.innerHTML = SAMPLE_DATASETS.map((ds, idx) => `
+    <article class="sample-card">
+      <div>
+        <div class="sample-card-head">
+          <strong>${esc(state.lang === 'ar' ? ds.title_ar : ds.title_en)}</strong>
+          <span class="micro-badge ${ds.badgeCls}">${esc(ds.badge)}</span>
+        </div>
+        <small style="margin-top:4px">${esc(state.lang === 'ar' ? ds.desc_ar : ds.desc_en)}</small>
+        <div class="sample-card-file mono" style="margin-top:6px">${esc(ds.file)}</div>
+      </div>
+      <div class="sample-card-actions">
+        <button class="btn-solid-sm" type="button" data-sample-load="${idx}">${esc(loadLabel)}</button>
+        <button class="btn-outline-sm" type="button" data-sample-dl="${idx}">${esc(dlLabel)}</button>
+      </div>
+    </article>`).join('');
+
+  $$('[data-sample-dl]', wrap).forEach(btn => btn.addEventListener('click', () => {
+    const ds = SAMPLE_DATASETS[Number(btn.dataset.sampleDl)];
+    if (ds) downloadSampleDataset(ds);
+  }));
+  $$('[data-sample-load]', wrap).forEach(btn => btn.addEventListener('click', () => {
+    const ds = SAMPLE_DATASETS[Number(btn.dataset.sampleLoad)];
+    if (ds) loadSampleDatasetIntoAnalyzer(ds);
+  }));
+}
+
+async function fetchSampleCsvText(ds) {
+  const res = await fetch(`/assets/sample_data/${encodeURIComponent(ds.file)}`);
+  if (res.ok) return res.text();
+  // Static-hosting fallback
+  return [
+    'timestamp,shift,feed_temp_c,feed_tds_mg_l,feed_pressure_bar,permeate_flow_m3_h,permeate_cond_us_cm,dp_bar,recovery_pct,salt_rejection_pct,turbidity_ntu,sdi_15,dmf_service_hours,dmf_backwash_count,cartridge_dp_bar',
+    '2026-11-01T06:00:00Z,Day,26.0,38000,55.2,208.0,235.0,2.05,42.0,99.60,1.8,2.5,20.0,1,0.42',
+    '2026-11-01T14:00:00Z,Swing,25.6,38100,55.3,205.5,238.0,2.07,41.9,99.58,2.1,2.7,19.5,2,0.44',
+  ].join('\n');
+}
+
+async function downloadSampleDataset(ds) {
+  try {
+    const text = await fetchSampleCsvText(ds);
+    const blob = new Blob([text], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = ds.file;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    const out = $('#shiftCsvResult');
+    if (out) out.textContent = `Download error: ${err.message}`;
+  }
+}
+
+async function loadSampleDatasetIntoAnalyzer(ds) {
+  const out = $('#shiftCsvResult');
+  if (out) out.textContent = `Loading ${ds.file} into analyzer...`;
+  try {
+    const text = await fetchSampleCsvText(ds);
+    const file = new File([text], ds.file, { type: 'text/csv' });
+    await parseCsvPreview(file);
+    const fd = new FormData();
+    fd.append('file', file);
+    const data = await apiJson('/api/diagnose/csv', { method: 'POST', body: fd });
+    state.lastCsvMeta = data;
+    if (out) {
+      out.innerHTML = `<strong>${esc(ds.file)}</strong> — <strong>${esc(data.rows_parsed)} row(s) parsed</strong><br/>
+        ${esc(data.cooling_vs_fouling_summary)}<br/>
+        Origin: <strong>${esc(data.cross_stage_root_cause?.primary_origin_stage)}</strong> · Evidence Sufficiency Score: <strong class="mono">${esc(data.confidence_score?.score)}/100 (${esc(data.confidence_score?.level)})</strong>`;
+    }
+    if (ds.preset && PRESETS[ds.preset]) state.activePreset = ds.preset;
+    saveRunSnapshot(ds.file, data.rows_parsed || ds.rows, data.normalized_flow_delta_pct != null ? `${data.normalized_flow_delta_pct}%` : 'CSV');
+  } catch (err) {
+    if (out) out.textContent = `Sample load error: ${err.message}`;
+  }
+}
+
 function loadAllWorkspaceData() {
   renderPlantStrip();
+  renderSampleDatasetsLibrary();
   renderCsvMapping();
   updateUnitConverters();
   renderRunHistory();

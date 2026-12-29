@@ -11,11 +11,13 @@ Safety guarantee:
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import html as _html
 import json
 import math
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from src.tools.audit_chain import build_audit_entry
@@ -317,19 +319,17 @@ def _resolve_audit_hash(
     return entry["entry_hash"], "src.tools.audit_chain.build_audit_entry"
 
 
+_CREST_ICON_PATH = Path(__file__).resolve().parents[2] / "frontend" / "assets" / "permeate-crest-icon.png"
+
+
 def _crest_logo_svg() -> str:
-    """Embedded inline SVG Permeate Crest logo (concentric RO arcs + droplet + mint core dot)."""
+    """Embedded official Permeate Crest PNG icon (base64 data URI) for HTML and print-to-PDF export."""
+    b64 = base64.b64encode(_CREST_ICON_PATH.read_bytes()).decode("ascii")
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" '
-        'aria-label="AquaMind Permeate Crest" role="img">'
-        '<circle cx="32" cy="32" r="29" fill="none" stroke="#0B8FAC" stroke-width="2" stroke-opacity="0.55" '
-        'stroke-dasharray="40 8"/>'
-        '<circle cx="32" cy="32" r="22" fill="none" stroke="#1FA88A" stroke-width="2" stroke-opacity="0.85" '
-        'stroke-dasharray="28 6"/>'
-        '<path d="M32 13 C24 25, 19 31, 19 38 C19 45.2, 24.8 51, 32 51 C39.2 51, 45 45.2, 45 38 '
-        'C45 31, 40 25, 32 13 Z" fill="rgba(11,143,172,0.18)" stroke="#1FA88A" stroke-width="2"/>'
-        '<circle cx="32" cy="38" r="5" fill="#1FA88A"/>'
-        '</svg>'
+        f'<img src="data:image/png;base64,{b64}" width="44" height="44" '
+        'alt="AquaMind Permeate Crest" '
+        'style="display:block;width:44px;height:44px;object-fit:contain;background:#FFFFFF;'
+        'border-radius:6px;padding:3px;" />'
     )
 
 
