@@ -62,7 +62,7 @@ def test_normalized_flow_salt_passage_dp_recovery_independent() -> None:
         {**base_row, "timestamp": "2026-11-01T00:00:00Z"},
         {**base_row, "timestamp": "2026-11-01T08:00:00Z"},
         {**base_row, "timestamp": "2026-11-01T16:00:00Z"},
-        {**base_row, "timestamp": "2026-11-02T00:00:00Z", "temperature": 20.0, "permeate_flow": 176.6, "normalization_reference": 0},
+        {**base_row, "timestamp": "2026-11-02T00:00:00Z", "temperature": 20.0, "permeate_flow": 176.6, "concentrate_flow": 323.4, "normalization_reference": 0},
     ]
     res = normalize_ro_performance(records)
     assert res["status"] == "available"

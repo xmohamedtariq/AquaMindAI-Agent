@@ -301,7 +301,7 @@ def test_normalization_edge_branches() -> None:
 
     # recovery == 1.0 branch (permeate_flow == feed_flow) and ndp <= 0 branch
     rec1 = {**base, "concentrate_pressure": 53.0, "permeate_flow": 100.0, "concentrate_flow": 100.0}
-    parsed_rec1 = _parse_row(rec1)
+    parsed_rec1 = _parse_row(rec1, mass_balance_abs_tol=105.0)
     assert parsed_rec1 is not None
 
     low_ndp = {**base, "feed_pressure": 2.0, "concentrate_pressure": 1.0, "permeate_pressure": 1.0}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from datetime import datetime
 from typing import Any
 
 UNITS = "bar;m3/h;mg/L;C"
@@ -74,11 +75,16 @@ def osmotic_pressure_bar(tds_mg_l: float, temp_c: float) -> float:
     return (_LOW_TDS_COEFF * _TDS_BOUNDARY + _HIGH_A * dx + _HIGH_B * dx * dx) * tf
 
 
-def _unavailable(reason: str, missing_fields: list[str] | None = None) -> dict[str, Any]:
+def _unavailable(
+    reason: str,
+    missing_fields: list[str] | None = None,
+    validation_errors: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     return {
         "status": "unavailable",
         "reason": reason,
         "missing_fields": missing_fields or [],
+        "validation_errors": validation_errors or [],
         "valid_record_count": 0,
         "reference_conditions": None,
         "latest": None,
@@ -86,10 +92,56 @@ def _unavailable(reason: str, missing_fields: list[str] | None = None) -> dict[s
         "differential_pressure_comparable": False,
         "series": [],
         "units": UNITS,
+        "physical_action_authorized": False,
     }
 
 
-def _parse_row(row: dict[str, Any]) -> dict[str, Any] | None:
+def _parse_strict_iso_timestamp(value: Any) -> datetime | None:
+    text = str(value).strip()
+    if not text or ("-" not in text and "/" not in text):
+        return None
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        return datetime.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def _validate_mass_balance_and_bounds(
+    nums: dict[str, float],
+    *,
+    mass_balance_rel_tol: float = 0.05,
+    mass_balance_abs_tol: float = 1.0,
+) -> list[dict[str, Any]]:
+    errors: list[dict[str, Any]] = []
+    if nums["feed_pressure"] < 0 or nums["concentrate_pressure"] < 0 or nums["permeate_pressure"] < 0:
+        errors.append({"code": "negative_pressure", "message": "Pressures must be non-negative."})
+    if nums["feed_pressure"] < nums["permeate_pressure"]:
+        errors.append({"code": "inverted_pressure", "message": "Feed pressure must be >= permeate pressure."})
+    if nums["permeate_flow"] > nums["feed_flow"]:
+        errors.append({"code": "permeate_exceeds_feed_flow", "message": "Permeate flow exceeds feed flow."})
+    q_sum = nums["permeate_flow"] + nums["concentrate_flow"]
+    tol = max(float(mass_balance_abs_tol), float(mass_balance_rel_tol) * nums["feed_flow"])
+    if abs(nums["feed_flow"] - q_sum) > tol:
+        errors.append(
+            {
+                "code": "mass_balance_violation",
+                "message": (
+                    f"Flow mass balance violation: feed={nums['feed_flow']:.2f}, "
+                    f"permeate+concentrate={q_sum:.2f}, tolerance={tol:.2f}."
+                ),
+            }
+        )
+    return errors
+
+
+def _parse_row(
+    row: dict[str, Any],
+    *,
+    mass_balance_rel_tol: float = 0.05,
+    mass_balance_abs_tol: float = 1.0,
+) -> dict[str, Any] | None:
     if not isinstance(row, dict):
         return None
     units = str(row.get("normalization_units", "")).strip()
@@ -120,6 +172,12 @@ def _parse_row(row: dict[str, Any]) -> dict[str, Any] | None:
     if nums["feed_tds"] <= 0 or nums["permeate_tds"] < 0 or nums["permeate_tds"] >= nums["feed_tds"]:
         return None
     if nums["temperature"] < _TEMP_MIN_C or nums["temperature"] > _TEMP_MAX_C:
+        return None
+    if _validate_mass_balance_and_bounds(
+        nums,
+        mass_balance_rel_tol=mass_balance_rel_tol,
+        mass_balance_abs_tol=mass_balance_abs_tol,
+    ):
         return None
 
     tcf = temperature_correction_factor(nums["temperature"])
@@ -157,7 +215,14 @@ def _relative_delta_pct(latest: float | None, baseline: float | None) -> float |
     return ((latest - baseline) / baseline) * 100.0
 
 
-def normalize_ro_performance(records: list[dict[str, Any]] | None, *, series_limit: int | None = None, include_reference_series: bool = False) -> dict[str, Any]:
+def normalize_ro_performance(
+    records: list[dict[str, Any]] | None,
+    *,
+    series_limit: int | None = None,
+    include_reference_series: bool = False,
+    mass_balance_rel_tol: float = 0.05,
+    mass_balance_abs_tol: float = 1.0,
+) -> dict[str, Any]:
     """Normalize RO permeate flow and salt passage relative to baseline."""
     if not records:
         return _unavailable("No operational records provided.")
@@ -167,10 +232,20 @@ def normalize_ro_performance(records: list[dict[str, Any]] | None, *, series_lim
     if missing:
         return _unavailable("Required normalization fields are missing.", missing_fields=missing)
 
-    timestamps = [str(r.get("timestamp", "")).strip() for r in records]
-    if len(set(timestamps)) != len(timestamps):
+    raw_timestamps = [str(r.get("timestamp", "")).strip() for r in records]
+    parsed_dts = [_parse_strict_iso_timestamp(t) for t in raw_timestamps]
+    if any(dt is None for dt in parsed_dts):
+        return _unavailable(
+            "Invalid timestamp format detected; strict ISO-8601 date/time values are required.",
+            validation_errors=[
+                {"code": "invalid_timestamp", "message": f"Unparseable timestamp: {t!r}"}
+                for t, dt in zip(raw_timestamps, parsed_dts)
+                if dt is None
+            ][:5],
+        )
+    if len(set(parsed_dts)) != len(parsed_dts):
         return _unavailable("Duplicate timestamps detected; normalization requires unique timestamps.")
-    if timestamps != sorted(timestamps):
+    if parsed_dts != sorted(parsed_dts):
         return _unavailable("Timestamps are not sorted chronologically.")
 
     ref_flags = [_to_ref_flag(r.get("normalization_reference")) for r in records]
@@ -182,7 +257,37 @@ def normalize_ro_performance(records: list[dict[str, Any]] | None, *, series_lim
     if ref_indices != list(range(ref_indices[0], ref_indices[-1] + 1)):
         return _unavailable("Normalization reference rows must be contiguous.")
 
-    parsed = [_parse_row(r) for r in records]
+    # Check mass balance & pressure bounds explicitly on reference rows so caller gets structured errors
+    ref_errors: list[dict[str, Any]] = []
+    for i in ref_indices:
+        row = records[i]
+        if isinstance(row, dict):
+            nums = {
+                k: _to_finite_float(row.get(k))
+                for k in ("feed_pressure", "concentrate_pressure", "permeate_pressure", "feed_flow", "permeate_flow", "concentrate_flow")
+            }
+            if all(v is not None for v in nums.values()):
+                ref_errors.extend(
+                    _validate_mass_balance_and_bounds(
+                        {k: float(v) for k, v in nums.items() if v is not None},
+                        mass_balance_rel_tol=mass_balance_rel_tol,
+                        mass_balance_abs_tol=mass_balance_abs_tol,
+                    )
+                )
+    if ref_errors:
+        return _unavailable(
+            "Reference rows failed physical mass-balance or pressure/flow bounds validation.",
+            validation_errors=ref_errors[:5],
+        )
+
+    parsed = [
+        _parse_row(
+            r,
+            mass_balance_rel_tol=mass_balance_rel_tol,
+            mass_balance_abs_tol=mass_balance_abs_tol,
+        )
+        for r in records
+    ]
     ref_rows = [parsed[i] for i in ref_indices]
     if any(r is None for r in ref_rows):
         return _unavailable("One or more normalization reference rows are invalid.")

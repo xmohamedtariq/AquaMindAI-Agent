@@ -19,12 +19,20 @@ from pathlib import Path
 from typing import Any, Iterable
 
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.agent.runtime import AquaMindRuntime, RuntimeConfig
+from src.llm.gateway import invoke_llm_gateway
+from src.safety.auth import (
+    SlidingWindowRateLimiter,
+    enforce_tenant_scope,
+    has_permission,
+    is_auth_enabled,
+    verify_session_token,
+)
 from src.tools.abstention_certificate import issue_abstention_certificate, should_abstain
 from src.tools.audit_chain import build_audit_entry, verify_audit_chain
 from src.tools.carbon_esg import estimate_carbon_esg
@@ -71,6 +79,58 @@ UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
 RUNTIME_ROOT.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title=APP_TITLE, version="1.0.0")
+
+API_RATE_LIMITER = SlidingWindowRateLimiter(
+    max_requests=int(os.getenv("AQUAMIND_RATE_LIMIT_PER_MIN", "120")),
+    window_seconds=60,
+)
+
+_ROUTE_PERMISSIONS: tuple[tuple[str, str], ...] = (
+    ("/api/upload", "diagnose"),
+    ("/api/diagnose/csv", "diagnose"),
+    ("/api/investigate", "diagnose"),
+    ("/api/agent", "diagnose"),
+    ("/api/save-incident", "review"),
+    ("/api/report/", "export"),
+    ("/api/work-order/", "review"),
+)
+
+
+def _required_permission(path: str) -> str:
+    for prefix, perm in _ROUTE_PERMISSIONS:
+        if path.startswith(prefix):
+            return perm
+    return "read"
+
+
+@app.middleware("http")
+async def security_rate_limit_and_auth_middleware(request: Request, call_next):
+    path = request.url.path
+    if not path.startswith("/api/") or path == "/api/health":
+        return await call_next(request)
+
+    client_key = request.client.host if request.client else "unknown"
+    if not API_RATE_LIMITER.allow(client_key):
+        return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded. Try again later."})
+
+    if is_auth_enabled():
+        auth_header = request.headers.get("authorization", "")
+        if not auth_header.lower().startswith("bearer "):
+            return JSONResponse(status_code=401, content={"detail": "Authentication required."})
+        token = auth_header.split(" ", 1)[1].strip()
+        secret = os.getenv("AQUAMIND_SESSION_SECRET", "")
+        claims = verify_session_token(token, secret=secret)
+        if claims is None:
+            return JSONResponse(status_code=401, content={"detail": "Invalid or expired session token."})
+        required_perm = _required_permission(path)
+        if not has_permission(str(claims.get("role", "")), required_perm):
+            return JSONResponse(status_code=403, content={"detail": f"Role lacks '{required_perm}' permission."})
+        target_tenant = request.headers.get("x-tenant-id") or request.query_params.get("tenant_id")
+        if target_tenant and not enforce_tenant_scope(claims, target_tenant):
+            return JSONResponse(status_code=403, content={"detail": "Cross-tenant access denied."})
+        request.state.auth_claims = claims
+
+    return await call_next(request)
 ACTIVE_RUNS: dict[str, dict[str, Any]] = {}
 
 
@@ -788,46 +848,22 @@ def _source_label(source: dict[str, Any]) -> str:
     )
 
 
-def _gemini_answer(question: str, evidence: dict[str, Any], *, context: dict[str, Any] | None = None) -> str | None:
-    if not os.getenv("GEMINI_API_KEY"):
-        return None
-    try:
-        from google import genai
-    except Exception:
-        return None
-
-    compact = {
-        "question": question,
-        "knowledge_cases": evidence.get("cases", [])[:5],
-        "knowledge_sources": evidence.get("sources", [])[:5],
-        "investigation_context": context or {},
-    }
-    system = (
-        "You are AquaMindAI-Agent, an industrial reverse-osmosis desalination "
-        "operations intelligence agent. Answer the operator's question using only "
-        "the supplied grounded evidence and investigation context. Be concise, "
-        "technical, practical, and explicit about uncertainty. Treat diagnoses as "
-        "hypotheses requiring verification. Never authorize physical plant control, "
-        "setpoint changes, valve/pump actuation, dosing, shutdown, or cleaning. "
-        "When useful, cite source IDs in square brackets. Do not reveal chain-of-thought."
+def _gemini_answer(
+    question: str,
+    evidence: dict[str, Any],
+    *,
+    context: dict[str, Any] | None = None,
+    auth_claims: dict[str, Any] | None = None,
+) -> str | None:
+    """Route all web-tier LLM calls through the unified governance gateway."""
+    result = invoke_llm_gateway(
+        prompt=question,
+        evidence=evidence,
+        context=context,
+        auth_claims=auth_claims,
+        caller="web_app._gemini_answer",
     )
-    try:
-        client = genai.Client()
-        response = client.models.generate_content(
-            model=os.getenv("AQUAMIND_LLM_MODEL", "gemini-3.5-flash-lite"),
-            contents=json.dumps(compact, ensure_ascii=False),
-            config={
-                "system_instruction": system,
-                "temperature": 0.15,
-                "max_output_tokens": 700,
-            },
-        )
-        text = getattr(response, "text", None)
-        if isinstance(text, str) and text.strip():
-            return text.strip()
-    except Exception:
-        return None
-    return None
+    return result.get("text") if result.get("ok") else None
 
 
 _RO_PRIMER = {
