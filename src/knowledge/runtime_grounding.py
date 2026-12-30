@@ -492,9 +492,8 @@ def apply_source_grounding(
             normalization = content.get("normalization") if isinstance(content, dict) else None
             if isinstance(normalization, dict):
                 context = normalization_context(normalization)
-                if context:
-                    updated["normalization_context"] = context
-                    updated["conclusion"] = f'{updated.get("conclusion", "")} {context["message"]}'.strip()
+                updated["normalization_context"] = context
+                updated["conclusion"] = f'{updated.get("conclusion", "")} {context["message"]}'.strip()
             break
 
     for observation in reversed(state.observations):

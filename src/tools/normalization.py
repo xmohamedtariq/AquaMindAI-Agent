@@ -261,19 +261,18 @@ def normalize_ro_performance(
     ref_errors: list[dict[str, Any]] = []
     for i in ref_indices:
         row = records[i]
-        if isinstance(row, dict):
-            nums = {
-                k: _to_finite_float(row.get(k))
-                for k in ("feed_pressure", "concentrate_pressure", "permeate_pressure", "feed_flow", "permeate_flow", "concentrate_flow")
-            }
-            if all(v is not None for v in nums.values()):
-                ref_errors.extend(
-                    _validate_mass_balance_and_bounds(
-                        {k: float(v) for k, v in nums.items() if v is not None},
-                        mass_balance_rel_tol=mass_balance_rel_tol,
-                        mass_balance_abs_tol=mass_balance_abs_tol,
-                    )
+        nums = {
+            k: _to_finite_float(row.get(k))
+            for k in ("feed_pressure", "concentrate_pressure", "permeate_pressure", "feed_flow", "permeate_flow", "concentrate_flow")
+        }
+        if all(v is not None for v in nums.values()):
+            ref_errors.extend(
+                _validate_mass_balance_and_bounds(
+                    {k: float(v) for k, v in nums.items() if v is not None},
+                    mass_balance_rel_tol=mass_balance_rel_tol,
+                    mass_balance_abs_tol=mass_balance_abs_tol,
                 )
+            )
     if ref_errors:
         return _unavailable(
             "Reference rows failed physical mass-balance or pressure/flow bounds validation.",
